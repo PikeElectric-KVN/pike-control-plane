@@ -1,0 +1,14 @@
+
+� ?�? e2e �?�?
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+[e2e-migrations] OK
+
+Running 33 tests using 1 worker
+·································
+  33 passed (1.8m)
+[e2e] OK
+
+� ?�? phase summary �?�?
+  e2e-migrations     exit 0
+  e2e                exit 0

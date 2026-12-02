@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K-Base Backend Test Results</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; color: #1a1a2e; }
+  header { background: #1a1a2e; color: #fff; padding: 20px 32px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 1.4rem; font-weight: 600; }
+  header .badge { background: #00b09b; color: #fff; border-radius: 20px; padding: 2px 12px; font-size: 0.8rem; }
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 24px 32px 0; }
+  .card { background: #fff; border-radius: 10px; padding: 20px 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card .num { font-size: 2.2rem; font-weight: 700; line-height: 1; }
+  .card .label { font-size: 0.8rem; color: #666; margin-top: 4px; text-transform: uppercase; letter-spacing: .05em; }
+  .card.passed .num { color: #16a34a; }
+  .card.failed .num { color: #dc2626; }
+  .card.xfailed .num { color: #d97706; }
+  .card.total .num { color: #1a1a2e; }
+  .controls { display: flex; gap: 12px; padding: 20px 32px; flex-wrap: wrap; align-items: center; }
+  .controls input { flex: 1; min-width: 220px; padding: 8px 14px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; }
+  .controls select { padding: 8px 14px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; background: #fff; }
+  .controls .count { margin-left: auto; font-size: 0.85rem; color: #555; white-space: nowrap; }
+  .table-wrap { padding: 0 32px 32px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); font-size: 0.85rem; }
+  thead tr { background: #1a1a2e; color: #fff; }
+  thead th { padding: 11px 14px; text-align: left; font-weight: 500; }
+  tbody tr { border-bottom: 1px solid #f0f0f0; }
+  tbody tr:hover { background: #f8f9fa; }
+  tbody td { padding: 9px 14px; vertical-align: top; }
+  .file-cell { color: #2563eb; font-weight: 500; font-size: 0.78rem; }
+  .class-cell { color: #7c3aed; font-size: 0.78rem; }
+  .name-cell { font-family: 'Consolas', 'Courier New', monospace; font-size: 0.78rem; word-break: break-all; }
+  .badge-pass { display: inline-block; background: #dcfce7; color: #15803d; border-radius: 4px; padding: 1px 8px; font-size: 0.75rem; font-weight: 600; }
+  .badge-fail { display: inline-block; background: #fee2e2; color: #dc2626; border-radius: 4px; padding: 1px 8px; font-size: 0.75rem; font-weight: 600; }
+  .badge-xfail { display: inline-block; background: #fef3c7; color: #b45309; border-radius: 4px; padding: 1px 8px; font-size: 0.75rem; font-weight: 600; }
+  .type-badge { display: inline-block; background: #e0e7ff; color: #3730a3; border-radius: 4px; padding: 1px 7px; font-size: 0.72rem; }
+  .type-badge.unit { background: #f0fdf4; color: #166534; }
+  .no-results { text-align: center; padding: 40px; color: #888; }
+  .run-info { padding: 6px 32px 16px; font-size: 0.8rem; color: #666; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>K-Base Backend Test Suite</h1>
+  <span class="badge">Phase-2 Branch</span>
+</header>
+
+<div class="summary">
+  <div class="card total"><div class="num" id="s-total">521</div><div class="label">Total Tests</div></div>
+  <div class="card passed"><div class="num" id="s-passed">520</div><div class="label">Passed</div></div>
+  <div class="card xfailed"><div class="num" id="s-xfailed">1</div><div class="label">Expected Failures</div></div>
+  <div class="card failed"><div class="num" id="s-failed">0</div><div class="label">Failed</div></div>
+</div>
+<div class="run-info">Run time: 150.67s &nbsp;|&nbsp; Branch: fix/test-suite-failures &nbsp;|&nbsp; Date: 2026-07-16 &nbsp;|&nbsp; pytest + asyncio</div>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="Search test name, class, or file...">
+  <select id="filter-status">
+    <option value="">All Statuses</option>
+    <option value="PASSED">Passed</option>
+    <option value="XFAILED">Expected Failure</option>
+    <option value="FAILED">Failed</option>
+  </select>
+  <select id="filter-type">
+    <option value="">All Types</option>
+    <option value="integration">Integration</option>
+    <option value="unit">Unit</option>
+  </select>
+  <select id="filter-file">
+    <option value="">All Files</option>
+  </select>
+  <span class="count" id="count-label"></span>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:160px">File</th>
+        <th style="width:180px">Class</th>
+        <th>Test Name</th>
+        <th style="width:70px">Type</th>
+        <th style="width:90px">Status</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="no-results" id="no-results" style="display:none">No tests match the current filters.</div>
+</div>
+
+<script>
+const TESTS = [
+  // ── integration/test_agents_tools_secrets.py ──
+  ["test_agents_tools_secrets","TestEncryption","test_round_trip","PASSED"],
+  ["test_agents_tools_secrets","TestEncryption","test_unicode_round_trip","PASSED"],
+  ["test_agents_tools_secrets","TestEncryption","test_ciphertext_is_non_deterministic_but_decrypts_same","PASSED"],
+  ["test_agents_tools_secrets","TestEncryption","test_ciphertext_is_not_plaintext","PASSED"],
+  ["test_agents_tools_secrets","TestEncryption","test_decrypt_tampered_raises_valueerror","PASSED"],
+  ["test_agents_tools_secrets","TestSecretsBag","test_get_with_and_without_default","PASSED"],
+  ["test_agents_tools_secrets","TestSecretsBag","test_getitem_and_contains","PASSED"],
+  ["test_agents_tools_secrets","TestSecretsBag","test_iter_keys_len","PASSED"],
+  ["test_agents_tools_secrets","TestSecretsBag","test_repr_masks_values_but_shows_names","PASSED"],
+  ["test_agents_tools_secrets","TestSecretsBag","test_is_read_only","PASSED"],
+  ["test_agents_tools_secrets","TestRunToolCode","test_returns_result_value","PASSED"],
+  ["test_agents_tools_secrets","TestRunToolCode","test_input_global_is_available","PASSED"],
+  ["test_agents_tools_secrets","TestRunToolCode","test_print_is_captured_into_logs","PASSED"],
+  ["test_agents_tools_secrets","TestRunToolCode","test_error_attaches_partial_logs_and_raises","PASSED"],
+  ["test_agents_tools_secrets","TestRunToolCode","test_user_dataclass_resolves","PASSED"],
+  ["test_agents_tools_secrets","TestRunToolCode","test_no_app_id_gives_empty_secrets_bag","PASSED"],
+  ["test_agents_tools_secrets","TestRunToolCodeSecrets","test_decrypted_secret_is_injected","PASSED"],
+  ["test_agents_tools_secrets","TestRunToolCodeSecrets","test_secret_value_not_leaked_by_repr","PASSED"],
+  ["test_agents_tools_secrets","TestRunToolCodeSecrets","test_undecryptable_secret_warns_and_is_omitted","PASSED"],
+  ["test_agents_tools_secrets","TestToolServiceCRUD","test_create_get_update_delete_list","PASSED"],
+  ["test_agents_tools_secrets","TestToolServiceCRUD","test_get_missing_tool_raises","PASSED"],
+  ["test_agents_tools_secrets","TestAgentServiceCRUD","test_create_get_update_delete_list","PASSED"],
+  ["test_agents_tools_secrets","TestAgentSetTools","test_attach_same_app_tool","PASSED"],
+  ["test_agents_tools_secrets","TestAgentSetTools","test_missing_tool_raises_not_found","PASSED"],
+  ["test_agents_tools_secrets","TestAgentSetTools","test_wrong_app_tool_rejected","PASSED"],
+  ["test_agents_tools_secrets","TestAgentSetTools","test_system_tool_attachable_cross_app","PASSED"],
+  ["test_agents_tools_secrets","TestAgentInvoke","test_text_only_invoke_maps_response_and_tokens","PASSED"],
+  ["test_agents_tools_secrets","TestAgentInvoke","test_invoke_persists_history_and_flush_clears_it","PASSED"],
+  ["test_agents_tools_secrets","TestAgentInvoke","test_token_limit_error_set_when_output_hits_cap","PASSED"],
+  ["test_agents_tools_secrets","TestAgentInvoke","test_system_agent_requires_explicit_app_id","PASSED"],
+  // ── integration/test_ai_builder.py ──
+  ["test_ai_builder","TestDispatch","test_dispatch_routes_to_handler","PASSED"],
+  ["test_ai_builder","TestDispatch","test_every_registered_tool_has_a_seed","PASSED"],
+  ["test_ai_builder","TestTablesAndFields","test_create_table_with_fields_provisions_physical_table","PASSED"],
+  ["test_ai_builder","TestTablesAndFields","test_create_table_persists_display_name_and_label","PASSED"],
+  ["test_ai_builder","TestTablesAndFields","test_add_field_adds_physical_column","PASSED"],
+  ["test_ai_builder","TestTablesAndFields","test_update_field_renames_physical_column","PASSED"],
+  ["test_ai_builder","TestTablesAndFields","test_delete_field_drops_physical_column","PASSED"],
+  ["test_ai_builder","TestTablesAndFields","test_delete_table_drops_physical_table","PASSED"],
+  ["test_ai_builder","TestInspection","test_inspect_schema_reflects_created_resources","PASSED"],
+  ["test_ai_builder","TestInspection","test_list_tables_lists_owned","PASSED"],
+  ["test_ai_builder","TestInspection","test_get_table_fields_returns_columns","PASSED"],
+  ["test_ai_builder","TestForms","test_create_form_auto_attaches_non_system_fields","PASSED"],
+  ["test_ai_builder","TestForms","test_update_form_layout_sets_public","PASSED"],
+  ["test_ai_builder","TestReports","test_create_table_report","PASSED"],
+  ["test_ai_builder","TestReports","test_create_chart_report_persists_group_by","PASSED"],
+  ["test_ai_builder","TestReports","test_update_report_renames_and_merges_config","PASSED"],
+  ["test_ai_builder","TestDashboards","test_create_dashboard","PASSED"],
+  ["test_ai_builder","TestDashboards","test_add_count_widget_lands_in_layout","PASSED"],
+  ["test_ai_builder","TestDashboards","test_add_data_grid_widget_autocreates_grid","PASSED"],
+  ["test_ai_builder","TestDashboards","test_remove_dashboard_widget","PASSED"],
+  ["test_ai_builder","TestDashboards","test_update_dashboard_icon","PASSED"],
+  ["test_ai_builder","TestWorkflows","test_create_workflow_persists_steps_and_trigger","PASSED"],
+  ["test_ai_builder","TestWorkflows","test_save_workflow_steps_replaces_steps","PASSED"],
+  ["test_ai_builder","TestWorkflows","test_add_workflow_trigger","PASSED"],
+  ["test_ai_builder","TestWorkflows","test_update_workflow_metadata","PASSED"],
+  ["test_ai_builder","TestWorkflows","test_run_workflow_executes","PASSED"],
+  ["test_ai_builder","TestLookups","test_create_static_lookup","PASSED"],
+  ["test_ai_builder","TestLookups","test_create_sql_lookup","PASSED"],
+  ["test_ai_builder","TestRelationships","test_one_to_many_creates_fk_column_and_relationship","PASSED"],
+  ["test_ai_builder","TestSavedViews","test_create_kanban_saved_view","PASSED"],
+  ["test_ai_builder","TestValidationRules","test_create_required_validation_rule","PASSED"],
+  ["test_ai_builder","TestRecords","test_insert_records_creates_physical_rows","PASSED"],
+  ["test_ai_builder","TestRecords","test_query_records_returns_rows","PASSED"],
+  ["test_ai_builder","TestRecords","test_import_records_from_csv_provisions_table_and_rows","PASSED"],
+  ["test_ai_builder","TestRecords","test_import_records_from_csv_with_integer_column","PASSED"],
+  ["test_ai_builder","TestAgentsToolsBranding","test_create_tool","PASSED"],
+  ["test_ai_builder","TestAgentsToolsBranding","test_create_agent_attaches_tools","PASSED"],
+  ["test_ai_builder","TestAgentsToolsBranding","test_update_app_icon","PASSED"],
+  // ── integration/test_app_integrations_route.py ──
+  ["test_app_integrations_route","—","test_admin_can_upsert_and_get_integration_without_plaintext","PASSED"],
+  ["test_app_integrations_route","—","test_list_returns_both_types_with_configured_flag","PASSED"],
+  ["test_app_integrations_route","—","test_unknown_type_rejected","PASSED"],
+  ["test_app_integrations_route","—","test_sendgrid_requires_sender_metadata","PASSED"],
+  ["test_app_integrations_route","—","test_non_admin_cannot_upsert","PASSED"],
+  ["test_app_integrations_route","—","test_delete_then_get_returns_not_configured","PASSED"],
+  ["test_app_integrations_route","—","test_upsert_overwrites_existing","PASSED"],
+  // ── integration/test_app_lifecycle.py ──
+  ["test_app_lifecycle","—","test_full_app_lifecycle","PASSED"],
+  // ── integration/test_auth_api.py ──
+  ["test_auth_api","—","test_register_success","PASSED"],
+  ["test_auth_api","—","test_register_duplicate_email","PASSED"],
+  ["test_auth_api","—","test_login_success","PASSED"],
+  ["test_auth_api","—","test_login_wrong_password","PASSED"],
+  ["test_auth_api","—","test_get_me_authenticated","PASSED"],
+  ["test_auth_api","—","test_get_me_unauthenticated","PASSED"],
+  // ── integration/test_datagrids_rules_validations.py ──
+  ["test_datagrids_rules_validations","TestRelationships","test_relation_field_creates_foreign_key","PASSED"],
+  ["test_datagrids_rules_validations","TestRelationships","test_designer_relationship_persists[one_to_one]","PASSED"],
+  ["test_datagrids_rules_validations","TestRelationships","test_designer_relationship_persists[one_to_many]","PASSED"],
+  ["test_datagrids_rules_validations","TestRelationships","test_designer_relationship_persists[many_to_many]","PASSED"],
+  ["test_datagrids_rules_validations","TestDataGrids","test_create_grid_round_trip","PASSED"],
+  ["test_datagrids_rules_validations","TestDataGrids","test_create_grid_requires_name","PASSED"],
+  ["test_datagrids_rules_validations","TestDataGrids","test_create_grid_rejects_invalid_save_mode","PASSED"],
+  ["test_datagrids_rules_validations","TestDataGrids","test_create_grid_rejects_table_from_other_app","PASSED"],
+  ["test_datagrids_rules_validations","TestDataGrids","test_update_grid","PASSED"],
+  ["test_datagrids_rules_validations","TestDataGrids","test_update_grid_rejects_invalid_save_mode","PASSED"],
+  ["test_datagrids_rules_validations","TestDataGrids","test_delete_grid","PASSED"],
+  ["test_datagrids_rules_validations","TestDataGrids","test_list_grids_for_app_and_table","PASSED"],
+  ["test_datagrids_rules_validations","TestColumnValidations","test_column_rule[required-name-None-ok0-bad0]","PASSED"],
+  ["test_datagrids_rules_validations","TestColumnValidations","test_column_rule[min_value-qty-config1-ok1-bad1]","PASSED"],
+  ["test_datagrids_rules_validations","TestColumnValidations","test_column_rule[max_value-qty-config2-ok2-bad2]","PASSED"],
+  ["test_datagrids_rules_validations","TestColumnValidations","test_column_rule[min_length-code-config3-ok3-bad3]","PASSED"],
+  ["test_datagrids_rules_validations","TestColumnValidations","test_column_rule[max_length-code-config4-ok4-bad4]","PASSED"],
+  ["test_datagrids_rules_validations","TestColumnValidations","test_column_rule[regex-email-config5-ok5-bad5]","PASSED"],
+  ["test_datagrids_rules_validations","TestColumnValidations","test_unique_validation_against_real_db","PASSED"],
+  ["test_datagrids_rules_validations","TestColumnValidations","test_inactive_rule_is_skipped","PASSED"],
+  ["test_datagrids_rules_validations","TestRowLevelValidations","test_cross_field_row_rule","PASSED"],
+  ["test_datagrids_rules_validations","TestRowLevelValidations","test_custom_sql_row_rule_against_real_db","PASSED"],
+  ["test_datagrids_rules_validations","TestFormulaRules","test_create_formula_rule_requires_expression","PASSED"],
+  ["test_datagrids_rules_validations","TestFormulaRules","test_create_formula_rule_persists_and_lists","PASSED"],
+  ["test_datagrids_rules_validations","TestFormulaRules","test_formula_rule_binding_to_grid_column","PASSED"],
+  ["test_datagrids_rules_validations","TestFormulaRules","test_formula_expression_evaluates","PASSED"],
+  ["test_datagrids_rules_validations","TestFormulaRules","test_validation_kind_rule_rejects_bad_predicate","PASSED"],
+  ["test_datagrids_rules_validations","TestForms","test_create_form_round_trip","PASSED"],
+  ["test_datagrids_rules_validations","TestForms","test_form_field_links_table_field","PASSED"],
+  ["test_datagrids_rules_validations","TestForms","test_update_and_delete_form_field","PASSED"],
+  ["test_datagrids_rules_validations","TestForms","test_delete_form","PASSED"],
+  ["test_datagrids_rules_validations","TestForms","test_submit_form_creates_record","PASSED"],
+  ["test_datagrids_rules_validations","TestLinkToForms","test_field_linked_form_id_persists","PASSED"],
+  ["test_datagrids_rules_validations","TestLinkToForms","test_datagrid_column_links_to_form","PASSED"],
+  ["test_datagrids_rules_validations","TestLinkToForms","test_form_field_relation_display_field_persists","PASSED"],
+  // ── integration/test_env_superadmin_access.py ──
+  ["test_env_superadmin_access","—","test_env_super_admin_sees_all_orgs","PASSED"],
+  ["test_env_superadmin_access","—","test_env_super_admin_can_access_nonmember_org","PASSED"],
+  ["test_env_superadmin_access","—","test_env_super_admin_sees_all_apps_in_nonmember_org","PASSED"],
+  ["test_env_superadmin_access","—","test_env_super_admin_can_access_nonmember_app","PASSED"],
+  ["test_env_superadmin_access","—","test_env_super_admin_can_grant_owner_in_nonmember_org","PASSED"],
+  ["test_env_superadmin_access","—","test_env_admin_created_org_has_no_explicit_owner","PASSED"],
+  // ── integration/test_forms_defaults_child_grids.py ──
+  ["test_forms_defaults_child_grids","TestFieldDefaults","test_literal_default_applied_on_create","PASSED"],
+  ["test_forms_defaults_child_grids","TestFieldDefaults","test_today_token_default","PASSED"],
+  ["test_forms_defaults_child_grids","TestFieldDefaults","test_current_user_token_default","PASSED"],
+  ["test_forms_defaults_child_grids","TestFieldDefaults","test_uuid_token_default","PASSED"],
+  ["test_forms_defaults_child_grids","TestFieldDefaults","test_provided_value_not_overridden","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolver","test_literal_passthrough","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolver","test_none_and_blank_return_none","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolver","test_today_token","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolver","test_current_user_token","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolver","test_uuid_token","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolver","test_unknown_token_left_as_is","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolver","test_apply_defaults_fills_missing","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolver","test_apply_defaults_preserves_provided","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolver","test_apply_defaults_preserves_falsy_zero","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultRules","test_default_rule_requires_template","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultRules","test_default_rule_persists","PASSED"],
+  ["test_forms_defaults_child_grids","TestChildDataGrids","test_form_data_grid_attachments_persist","PASSED"],
+  ["test_forms_defaults_child_grids","TestChildDataGrids","test_submit_form_creates_child_records","PASSED"],
+  ["test_forms_defaults_child_grids","TestChildDataGrids","test_submit_form_deletes_child_record","PASSED"],
+  ["test_forms_defaults_child_grids","TestFormSubmissionIntegration","test_submit_applies_field_default","PASSED"],
+  ["test_forms_defaults_child_grids","TestFormSubmissionIntegration","test_submit_blocks_missing_required_field","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolverTokens","test_now_token_is_iso_datetime","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolverTokens","test_token_is_case_insensitive_and_trims_whitespace","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolverTokens","test_token_embedded_in_literal","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolverTokens","test_apply_defaults_fills_empty_string","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultResolverTokens","test_apply_defaults_resolves_current_user_token","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultRulesApplied","test_default_rule_fills_value_on_record_create","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultRulesApplied","test_default_rule_does_not_override_provided_value","PASSED"],
+  ["test_forms_defaults_child_grids","TestDefaultRulesApplied","test_default_rule_applied_on_form_submit","PASSED"],
+  ["test_forms_defaults_child_grids","TestChildDataGridsAdvanced","test_submit_form_updates_existing_child_record","PASSED"],
+  ["test_forms_defaults_child_grids","TestChildDataGridsAdvanced","test_submit_form_multiple_child_sections","PASSED"],
+  ["test_forms_defaults_child_grids","TestFormUpdateMode","test_submit_update_mode_updates_parent_record","PASSED"],
+  // ── integration/test_org_app_security.py ──
+  ["test_org_app_security","TestPermissionHelpers","test_apply_column_filter_removes_hidden","PASSED"],
+  ["test_org_app_security","TestPermissionHelpers","test_apply_column_filter_noop_when_empty","PASSED"],
+  ["test_org_app_security","TestPermissionHelpers","test_strip_readonly_from_input","PASSED"],
+  ["test_org_app_security","TestPermissionHelpers","test_strip_readonly_noop_when_empty","PASSED"],
+  ["test_org_app_security","TestEffectivePermissions","test_super_admin_is_admin","PASSED"],
+  ["test_org_app_security","TestEffectivePermissions","test_app_creator_is_admin","PASSED"],
+  ["test_org_app_security","TestEffectivePermissions","test_org_member_without_app_membership_gets_viewer","PASSED"],
+  ["test_org_app_security","TestEffectivePermissions","test_org_admin_without_app_membership_gets_admin","PASSED"],
+  ["test_org_app_security","TestEffectivePermissions","test_stranger_has_no_access","PASSED"],
+  ["test_org_app_security","TestEffectivePermissions","test_explicit_viewer_membership","PASSED"],
+  ["test_org_app_security","TestBuiltinRoleMatrix","test_viewer_can_view_not_mutate","PASSED"],
+  ["test_org_app_security","TestBuiltinRoleMatrix","test_contributor_full_record_crud_no_admin","PASSED"],
+  ["test_org_app_security","TestBuiltinRoleMatrix","test_admin_can_everything","PASSED"],
+  ["test_org_app_security","TestCheckPermissionLogic","test_wildcard_grant_allows_all_instances","PASSED"],
+  ["test_org_app_security","TestCheckPermissionLogic","test_specific_resource_id_overrides_wildcard_deny","PASSED"],
+  ["test_org_app_security","TestCheckPermissionLogic","test_run_implies_view","PASSED"],
+  ["test_org_app_security","TestCheckPermissionLogic","test_custom_full_table_role_is_admin","PASSED"],
+  ["test_org_app_security","TestFieldSecurity","test_hidden_and_readonly_columns_resolved","PASSED"],
+  ["test_org_app_security","TestFieldSecurity","test_admin_bypasses_field_restrictions","PASSED"],
+  ["test_org_app_security","TestRowSecurity","test_row_filter_expr_round_trip","PASSED"],
+  ["test_org_app_security","TestRowSecurity","test_admin_has_no_row_filter","PASSED"],
+  ["test_org_app_security","TestCustomRoles","test_clone_builtin_into_editable_custom_role","PASSED"],
+  ["test_org_app_security","TestCustomRoles","test_cannot_delete_builtin_role","PASSED"],
+  ["test_org_app_security","TestCustomRoles","test_cannot_set_grants_on_builtin_role","PASSED"],
+  ["test_org_app_security","TestCustomRoles","test_delete_custom_role","PASSED"],
+  ["test_org_app_security","TestAppMembership","test_add_update_remove","PASSED"],
+  ["test_org_app_security","TestAppMembership","test_duplicate_member_rejected","PASSED"],
+  ["test_org_app_security","TestAppInvitations","test_send_then_accept_creates_membership_and_org_member","PASSED"],
+  ["test_org_app_security","TestAppInvitations","test_cancel_then_accept_fails","PASSED"],
+  ["test_org_app_security","TestAppInvitations","test_expired_invite_rejected","PASSED"],
+  ["test_org_app_security","TestAppInvitations","test_accept_unknown_token","PASSED"],
+  ["test_org_app_security","TestAppInvitations","test_accept_with_wrong_email_rejected","PASSED"],
+  ["test_org_app_security","TestOrgSecurity","test_create_org_seeds_owner","PASSED"],
+  ["test_org_app_security","TestOrgSecurity","test_super_admin_create_org_no_explicit_membership","PASSED"],
+  ["test_org_app_security","TestOrgSecurity","test_add_member_role_resolves","PASSED"],
+  ["test_org_app_security","TestOrgSecurity","test_duplicate_org_member_rejected","PASSED"],
+  // ── integration/test_org_integrations_route.py ──
+  ["test_org_integrations_route","—","test_admin_can_upsert_and_get_without_plaintext","PASSED"],
+  ["test_org_integrations_route","—","test_list_returns_sendgrid_with_configured_flag","PASSED"],
+  ["test_org_integrations_route","—","test_unknown_type_rejected","PASSED"],
+  ["test_org_integrations_route","—","test_sendgrid_requires_metadata","PASSED"],
+  ["test_org_integrations_route","—","test_non_member_cannot_access","PASSED"],
+  ["test_org_integrations_route","—","test_delete_then_get_returns_not_configured","PASSED"],
+  // ── integration/test_permissions.py ──
+  ["test_permissions","—","test_unauthenticated_returns_401","PASSED"],
+  ["test_permissions","—","test_nonmember_app_access_returns_403","PASSED"],
+  ["test_permissions","—","test_nonmember_org_access_returns_403","PASSED"],
+  // ── integration/test_reports_charts.py ──
+  ["test_reports_charts","TestReportCrud","test_create_requires_a_source","PASSED"],
+  ["test_reports_charts","TestReportCrud","test_create_table_report_persists","PASSED"],
+  ["test_reports_charts","TestReportCrud","test_get_missing_report_raises","PASSED"],
+  ["test_reports_charts","TestReportCrud","test_update_name_and_config","PASSED"],
+  ["test_reports_charts","TestReportCrud","test_delete_report","PASSED"],
+  ["test_reports_charts","TestReportCrud","test_list_reports_by_app","PASSED"],
+  ["test_reports_charts","TestReportCrud","test_publish_report_snapshots_config","PASSED"],
+  ["test_reports_charts","TestReportTypesAndChartConfig","test_chart_report_config_round_trips","PASSED"],
+  ["test_reports_charts","TestReportTypesAndChartConfig","test_summary_report_config_round_trips","PASSED"],
+  ["test_reports_charts","TestReportDataTableSource","test_returns_rows_and_total","PASSED"],
+  ["test_reports_charts","TestReportDataTableSource","test_config_filter_eq_narrows_rows","PASSED"],
+  ["test_reports_charts","TestReportDataTableSource","test_is_not_empty_filter","PASSED"],
+  ["test_reports_charts","TestReportDataTableSource","test_search_across_columns","PASSED"],
+  ["test_reports_charts","TestReportDataTableSource","test_pagination","PASSED"],
+  ["test_reports_charts","TestReportDataTableSource","test_formula_field_injected","PASSED"],
+  ["test_reports_charts","TestReportDataTableSource","test_report_with_no_source_raises","PASSED"],
+  ["test_reports_charts","TestReportDataViewSource","test_view_report_returns_rows","PASSED"],
+  ["test_reports_charts","TestReportDataViewSource","test_view_report_python_filter","PASSED"],
+  ["test_reports_charts","TestReportDataViewSource","test_missing_view_raises_not_found","PASSED"],
+  ["test_reports_charts","TestReportDataViewSource","test_bad_view_sql_raises_query_error","PASSED"],
+  ["test_reports_charts","TestBuildConditions","test_eq_neq_comparisons","PASSED"],
+  ["test_reports_charts","TestBuildConditions","test_numeric_comparison_ops","PASSED"],
+  ["test_reports_charts","TestBuildConditions","test_contains_uses_like_with_wildcards","PASSED"],
+  ["test_reports_charts","TestBuildConditions","test_is_empty_and_is_not_empty_take_no_param","PASSED"],
+  ["test_reports_charts","TestBuildConditions","test_field_name_is_sanitised","PASSED"],
+  ["test_reports_charts","TestBuildConditions","test_empty_field_skipped_and_no_filters","PASSED"],
+  ["test_reports_charts","TestFilterRowsPython","test_no_filters_returns_all","PASSED"],
+  ["test_reports_charts","TestFilterRowsPython","test_eq_and_neq","PASSED"],
+  ["test_reports_charts","TestFilterRowsPython","test_contains_case_insensitive","PASSED"],
+  ["test_reports_charts","TestFilterRowsPython","test_numeric_comparisons","PASSED"],
+  ["test_reports_charts","TestFilterRowsPython","test_is_empty_and_unknown_field","PASSED"],
+  ["test_reports_charts","TestExtractReportIds","test_extracts_widget_source_ids","PASSED"],
+  ["test_reports_charts","TestExtractReportIds","test_empty_or_missing_layout","PASSED"],
+  ["test_reports_charts","TestDashboards","test_crud","PASSED"],
+  ["test_reports_charts","TestDashboards","test_list_dashboards","PASSED"],
+  ["test_reports_charts","TestDashboards","test_reorder_sets_display_order","PASSED"],
+  ["test_reports_charts","TestDashboards","test_publish_snapshots_layout_and_embedded_reports","PASSED"],
+  // ── integration/test_superadmin_org_creation.py ──
+  ["test_superadmin_org_creation","—","test_runtime_granted_super_admin_can_create_org","PASSED"],
+  ["test_superadmin_org_creation","—","test_plain_user_cannot_create_org","PASSED"],
+  ["test_superadmin_org_creation","—","test_env_listed_super_admin_can_create_org","PASSED"],
+  // ── integration/test_tables_relations_datatypes.py ──
+  ["test_tables_relations_datatypes","TestAppSchemaProvisioning","test_app_provisions_dedicated_schema","PASSED"],
+  ["test_tables_relations_datatypes","TestTableProvisioning","test_create_table_creates_physical_table_with_system_columns","PASSED"],
+  ["test_tables_relations_datatypes","TestTableProvisioning","test_table_name_collision_gets_unique_physical_name","PASSED"],
+  ["test_tables_relations_datatypes","TestTableProvisioning","test_delete_table_drops_physical_table","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[text-character varying]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[number-double precision]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[boolean-boolean]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[date-date]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[datetime-timestamp without time zone]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[email-character varying]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[phone-character varying]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[url-character varying]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[currency-numeric]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[decimal-numeric]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[bigint-bigint]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[smallint-smallint]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[json-json]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[jsonb-jsonb]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[uuid-character varying]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_field_type_creates_correct_physical_column[user-character varying]","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_unique_indexed_field_creates_index","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_sequence_field_creates_backing_sequence","PASSED"],
+  ["test_tables_relations_datatypes","TestColumnDataTypes","test_formula_field_has_no_physical_column","PASSED"],
+  ["test_tables_relations_datatypes","TestFieldAlterations","test_rename_field_renames_physical_column","PASSED"],
+  ["test_tables_relations_datatypes","TestFieldAlterations","test_change_field_type_alters_physical_column","PASSED"],
+  ["test_tables_relations_datatypes","TestFieldAlterations","test_delete_field_drops_physical_column","PASSED"],
+  ["test_tables_relations_datatypes","TestRelations","test_relation_field_creates_foreign_key","PASSED"],
+  ["test_tables_relations_datatypes","TestRelations","test_designer_create_relationship_persists[one_to_one]","PASSED"],
+  ["test_tables_relations_datatypes","TestRelations","test_designer_create_relationship_persists[one_to_many]","PASSED"],
+  ["test_tables_relations_datatypes","TestRelations","test_designer_create_relationship_persists[many_to_many]","PASSED"],
+  ["test_tables_relations_datatypes","TestRecordRoundTrip","test_insert_and_read_back_with_type_coercion","PASSED"],
+  ["test_tables_relations_datatypes","TestRecordRoundTrip","test_update_and_delete_record","PASSED"],
+  // ── integration/test_user_search.py ──
+  ["test_user_search","TestUserSearchScoping","test_org_member_search_scoped_to_shared_orgs","PASSED"],
+  ["test_user_search","TestUserSearchScoping","test_org_member_exact_email_match_escapes_scope","PASSED"],
+  ["test_user_search","TestUserSearchScoping","test_super_admin_search_unrestricted","PASSED"],
+  ["test_user_search","TestUserSearchLikeEscaping","test_percent_is_literal","PASSED"],
+  ["test_user_search","TestUserSearchLikeEscaping","test_underscore_is_literal","PASSED"],
+  ["test_user_search","TestUserSearchLikeEscaping","test_backslash_is_literal","PASSED"],
+  // ── integration/test_workflows_and_nodes.py ──
+  ["test_workflows_and_nodes","TestTemplateEngine","test_trigger_and_record_aliases_resolve_from_record","PASSED"],
+  ["test_workflows_and_nodes","TestTemplateEngine","test_context_scope_resolves_from_context","PASSED"],
+  ["test_workflows_and_nodes","TestTemplateEngine","test_bare_key_prefers_record_then_context","PASSED"],
+  ["test_workflows_and_nodes","TestTemplateEngine","test_nested_dotted_traversal","PASSED"],
+  ["test_workflows_and_nodes","TestTemplateEngine","test_unresolved_token_passes_through_literally","PASSED"],
+  ["test_workflows_and_nodes","TestTemplateEngine","test_render_or_none_returns_none_on_any_unresolved","PASSED"],
+  ["test_workflows_and_nodes","TestTemplateEngine","test_render_value_recurses_dicts_and_lists","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_operators[eq-open-open-True]","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_operators[eq-open-closed-False]","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_operators[ne-open-closed-True]","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_operators[gt-10-11-True]","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_operators[gt-10-9-False]","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_operators[lt-10-9-True]","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_operators[gte-10-10-True]","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_operators[lte-10-10-True]","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_operators[contains-ash-ashland-True]","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_operators[not_contains-xyz-ashland-True]","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_operators[is_empty---True]","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_operators[not_empty--value-True]","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_bool_normalisation_matches_typed_true","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_quoted_literal_is_forgiven","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_norm_eq_none_is_empty_string","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_resolve_field_value_supports_all_token_forms","PASSED"],
+  ["test_workflows_and_nodes","TestConditionEngine","test_unknown_operator_is_false","PASSED"],
+  ["test_workflows_and_nodes","TestSecretResolution","test_secret_reference_is_decrypted_and_replaced","PASSED"],
+  ["test_workflows_and_nodes","TestSecretResolution","test_missing_secret_is_left_intact","PASSED"],
+  ["test_workflows_and_nodes","TestSecretResolution","test_nested_secret_refs_resolved","PASSED"],
+  ["test_workflows_and_nodes","TestEngineGraphTraversal","test_linear_trigger_action_end","PASSED"],
+  ["test_workflows_and_nodes","TestEngineGraphTraversal","test_run_and_step_run_rows_persisted","PASSED"],
+  ["test_workflows_and_nodes","TestEngineGraphTraversal","test_trigger_node_is_skipped_silently","PASSED"],
+  ["test_workflows_and_nodes","TestEngineGraphTraversal","test_cycle_detection_halts","PASSED"],
+  ["test_workflows_and_nodes","TestEngineGraphTraversal","test_pre_graph_fallback_wires_single_action","PASSED"],
+  ["test_workflows_and_nodes","TestEngineGraphTraversal","test_missing_workflow_returns_failed","PASSED"],
+  ["test_workflows_and_nodes","TestEngineGraphTraversal","test_failing_action_halts_pipeline_and_marks_status","PASSED"],
+  ["test_workflows_and_nodes","TestFlowControlNodes","test_if_else_takes_matching_branch","PASSED"],
+  ["test_workflows_and_nodes","TestFlowControlNodes","test_if_else_falls_through_to_else","PASSED"],
+  ["test_workflows_and_nodes","TestFlowControlNodes","test_switch_matches_value_and_default","PASSED"],
+  ["test_workflows_and_nodes","TestFlowControlNodes","test_loop_runs_body_once_per_item","PASSED"],
+  ["test_workflows_and_nodes","TestFlowControlNodes","test_parallel_runs_all_branches","PASSED"],
+  ["test_workflows_and_nodes","TestPythonAction","test_sets_context_and_captures_print","PASSED"],
+  ["test_workflows_and_nodes","TestPythonAction","test_empty_code_is_noop","PASSED"],
+  ["test_workflows_and_nodes","TestPythonAction","test_error_attaches_partial_logs_and_raises","PASSED"],
+  ["test_workflows_and_nodes","TestIfConditionAction","test_true_expression_continues","PASSED"],
+  ["test_workflows_and_nodes","TestIfConditionAction","test_false_default_stops_workflow","PASSED"],
+  ["test_workflows_and_nodes","TestIfConditionAction","test_false_with_skip_count_skips_n","PASSED"],
+  ["test_workflows_and_nodes","TestIfConditionAction","test_bad_expression_raises","PASSED"],
+  ["test_workflows_and_nodes","TestIfConditionAction","test_skip_path_in_engine_skips_one_step","PASSED"],
+  ["test_workflows_and_nodes","TestRecordActions","test_create_record_inserts_and_coerces","PASSED"],
+  ["test_workflows_and_nodes","TestRecordActions","test_create_record_missing_table_id_raises","PASSED"],
+  ["test_workflows_and_nodes","TestRecordActions","test_update_record_changes_value","PASSED"],
+  ["test_workflows_and_nodes","TestRecordActions","test_update_record_unresolved_id_raises","PASSED"],
+  ["test_workflows_and_nodes","TestRecordActions","test_delete_record_removes_row","PASSED"],
+  ["test_workflows_and_nodes","TestNotificationAction","test_specific_user_gets_one_notification","PASSED"],
+  ["test_workflows_and_nodes","TestNotificationAction","test_record_field_recipient","PASSED"],
+  ["test_workflows_and_nodes","TestNotificationAction","test_all_members_matches_membership_count","PASSED"],
+  ["test_workflows_and_nodes","TestApprovalAndResume","test_approval_pauses_run","PASSED"],
+  ["test_workflows_and_nodes","TestApprovalAndResume","test_resume_after_approval_runs_remaining_steps","PASSED"],
+  ["test_workflows_and_nodes","TestApprovalAndResume","test_resume_unknown_approval_errors","PASSED"],
+  ["test_workflows_and_nodes","TestSendEmailAction","test_no_app_context_skips","PASSED"],
+  ["test_workflows_and_nodes","TestSendEmailAction","test_no_integration_skips_without_raising","PASSED"],
+  ["test_workflows_and_nodes","TestWebhookAction","test_missing_url_raises","PASSED"],
+  ["test_workflows_and_nodes","TestWebhookAction","test_post_success_stores_response","PASSED"],
+  ["test_workflows_and_nodes","TestWebhookAction","test_http_error_status_raises","PASSED"],
+  ["test_workflows_and_nodes","TestWebhookAction","test_bare_token_in_url_renders","PASSED"],
+  ["test_workflows_and_nodes","TestWebhookAction","test_dotted_token_in_url_renders","PASSED"],
+  ["test_workflows_and_nodes","TestRestApiAction","test_missing_url_raises","PASSED"],
+  ["test_workflows_and_nodes","TestRestApiAction","test_bearer_auth_header_built","PASSED"],
+  ["test_workflows_and_nodes","TestRestApiAction","test_response_stored_and_extracted","PASSED"],
+  ["test_workflows_and_nodes","TestRestApiAction","test_dotted_token_renders_in_rest_url","PASSED"],
+  ["test_workflows_and_nodes","TestAgentAction","test_empty_prompt_raises","PASSED"],
+  ["test_workflows_and_nodes","TestAgentAction","test_missing_app_context_raises","PASSED"],
+  ["test_workflows_and_nodes","TestAgentAction","test_no_integration_raises","PASSED"],
+  ["test_workflows_and_nodes","TestToolAction","test_missing_tool_id_raises","PASSED"],
+  ["test_workflows_and_nodes","TestToolAction","test_unknown_tool_raises","PASSED"],
+  ["test_workflows_and_nodes","TestToolAction","test_tool_runs_and_stores_result","PASSED"],
+  ["test_workflows_and_nodes","TestTriggerFire","test_fire_runs_matching_active_workflow","PASSED"],
+  ["test_workflows_and_nodes","TestTriggerFire","test_inactive_workflow_does_not_fire","PASSED"],
+  ["test_workflows_and_nodes","TestTriggerFire","test_watch_fields_gate_skips_when_unchanged","PASSED"],
+  ["test_workflows_and_nodes","TestWorkflowServiceCRUD","test_create_get_update_toggle_delete","PASSED"],
+  ["test_workflows_and_nodes","TestWorkflowServiceCRUD","test_list_workflows_by_app","PASSED"],
+  ["test_workflows_and_nodes","TestWorkflowServiceCRUD","test_save_graph_injects_trigger_node_and_persists_steps","PASSED"],
+  ["test_workflows_and_nodes","TestWorkflowServiceCRUD","test_save_graph_remaps_short_ids_to_uuids","PASSED"],
+  // ── unit/test_agent_loop.py ──
+  ["test_agent_loop","TestAgentLoop","test_text_only_response_ends_immediately","PASSED"],
+  ["test_agent_loop","TestAgentLoop","test_tool_call_then_text_finalizes","PASSED"],
+  ["test_agent_loop","TestAgentLoop","test_chat_history_rollup_persisted","PASSED"],
+  ["test_agent_loop","TestAgentLoop","test_tool_output_with_datetime_persists","PASSED"],
+  ["test_agent_loop","TestAgentLoop","test_max_iterations_cap_raises","PASSED"],
+  ["test_agent_loop","TestAgentLoop","test_missing_anthropic_key_raises","PASSED"],
+  ["test_agent_loop","TestAgentLoop","test_unregistered_system_tool_returns_clean_error","PASSED"],
+  // ── unit/test_attachment_parser.py ──
+  ["test_attachment_parser","TestAttachmentParser","test_no_attachments_returns_raw_text_and_empty_betas","PASSED"],
+  ["test_attachment_parser","TestAttachmentParser","test_small_image_stays_inline_base64","PASSED"],
+  ["test_attachment_parser","TestAttachmentParser","test_small_pdf_uses_pdfs_beta_only","PASSED"],
+  ["test_attachment_parser","TestAttachmentParser","test_large_image_uploads_to_files_api","PASSED"],
+  ["test_attachment_parser","TestAttachmentParser","test_large_pdf_uploads_and_carries_both_betas","PASSED"],
+  ["test_attachment_parser","TestAttachmentParser","test_over_hard_limit_raises_before_upload","PASSED"],
+  ["test_attachment_parser","TestAttachmentParser","test_large_image_without_client_raises_validation","PASSED"],
+  ["test_attachment_parser","TestAttachmentParser","test_text_attachment_inlines_first_20kb","PASSED"],
+  ["test_attachment_parser","TestAttachmentParser","test_mixed_attachments_only_emit_required_betas","PASSED"],
+  ["test_attachment_parser","TestAttachmentParser","test_image_under_5mb_raw_but_over_5mb_base64_uploads","PASSED"],
+  ["test_attachment_parser","TestAttachmentParser","test_empty_text_with_attachment_does_not_add_empty_text_block","PASSED"],
+  // ── unit/test_auth_service.py ──
+  ["test_auth_service","TestHashPassword","test_hash_password_returns_string","PASSED"],
+  ["test_auth_service","TestHashPassword","test_verify_password_correct","PASSED"],
+  ["test_auth_service","TestHashPassword","test_verify_password_incorrect","PASSED"],
+  ["test_auth_service","TestAuthService","test_register_user_success","PASSED"],
+  ["test_auth_service","TestAuthService","test_register_user_duplicate_email","PASSED"],
+  ["test_auth_service","TestAuthService","test_login_user_success","PASSED"],
+  ["test_auth_service","TestAuthService","test_login_user_wrong_password","PASSED"],
+  ["test_auth_service","TestAuthService","test_login_user_nonexistent_email","PASSED"],
+  // ── unit/test_diff_service.py ──
+  ["test_diff_service","TestComputeDiff","test_diff_identifies_added_table","PASSED"],
+  ["test_diff_service","TestComputeDiff","test_diff_identifies_modified_table","PASSED"],
+  ["test_diff_service","TestComputeDiff","test_diff_shows_before_and_after_for_modified","PASSED"],
+  ["test_diff_service","TestComputeDiff","test_diff_identifies_removed_form","PASSED"],
+  ["test_diff_service","TestComputeDiff","test_diff_identifies_added_report","PASSED"],
+  ["test_diff_service","TestComputeDiff","test_diff_no_changes_returns_empty","PASSED"],
+  ["test_diff_service","TestComputeDiff","test_diff_empty_snapshots","PASSED"],
+  ["test_diff_service","TestComputeDiff","test_diff_all_added","PASSED"],
+  ["test_diff_service","TestComputeDiff","test_diff_all_removed","PASSED"],
+  // ── unit/test_formula_numeric_strings.py ──
+  ["test_formula_numeric_strings","TestNumericStringCoercion","test_multiply_int_by_decimal_string","PASSED"],
+  ["test_formula_numeric_strings","TestNumericStringCoercion","test_multiply_two_numeric_strings","PASSED"],
+  ["test_formula_numeric_strings","TestNumericStringCoercion","test_add_decimal_strings","PASSED"],
+  ["test_formula_numeric_strings","TestNumericStringCoercion","test_number_coalesce_wrap_still_works","PASSED"],
+  ["test_formula_numeric_strings","TestNumericStringCoercion","test_ordered_comparison_with_numeric_string","PASSED"],
+  ["test_formula_numeric_strings","TestNumericStringCoercion","test_string_repetition_preserved","PASSED"],
+  ["test_formula_numeric_strings","TestNumericStringCoercion","test_concat_keeps_leading_zero_string","PASSED"],
+  ["test_formula_numeric_strings","TestNumericStringCoercion","test_none_operand_treated_as_zero","PASSED"],
+  ["test_formula_numeric_strings","TestNumericStringCoercion","test_literal_space_preserved_in_concat","PASSED"],
+  // ── unit/test_integration_service.py ──
+  ["test_integration_service","TestIntegrationService","test_get_key_returns_none_when_unset","PASSED"],
+  ["test_integration_service","TestIntegrationService","test_upsert_then_get_round_trip","PASSED"],
+  ["test_integration_service","TestIntegrationService","test_upsert_encrypts_at_rest","PASSED"],
+  ["test_integration_service","TestIntegrationService","test_upsert_overwrites_existing","PASSED"],
+  ["test_integration_service","TestIntegrationService","test_get_integration_returns_metadata","PASSED"],
+  ["test_integration_service","TestIntegrationService","test_delete_removes_row","PASSED"],
+  ["test_integration_service","TestIntegrationService","test_apps_are_isolated","PASSED"],
+  ["test_integration_service","TestIntegrationService","test_invalid_type_rejected","PASSED"],
+  ["test_integration_service","TestIntegrationService","test_empty_value_rejected","PASSED"],
+  ["test_integration_service","TestIntegrationService","test_get_key_or_raise","PASSED"],
+  ["test_integration_service","TestIntegrationService","test_list_for_app_always_returns_all_types","PASSED"],
+  // ── unit/test_org_integration_service.py ──
+  ["test_org_integration_service","TestOrgIntegrationService","test_get_returns_none_when_unset","PASSED"],
+  ["test_org_integration_service","TestOrgIntegrationService","test_upsert_then_get_round_trip","PASSED"],
+  ["test_org_integration_service","TestOrgIntegrationService","test_upsert_encrypts_at_rest","PASSED"],
+  ["test_org_integration_service","TestOrgIntegrationService","test_orgs_are_isolated","PASSED"],
+  ["test_org_integration_service","TestOrgIntegrationService","test_delete_removes_row","PASSED"],
+  ["test_org_integration_service","TestOrgIntegrationService","test_invalid_type_rejected","PASSED"],
+  // ── unit/test_system_tools.py ──
+  ["test_system_tools","TestRegistry","test_all_system_tools_registered","PASSED"],
+  ["test_system_tools","TestRegistry","test_seed_count_matches_registry","PASSED"],
+  ["test_system_tools","TestRegistry","test_dispatch_unknown_tool_raises_clean_error","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_inspect_schema_empty_app","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_list_tables_empty","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_get_table_fields_missing_name_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_get_table_fields_unknown_table_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_table_with_fields_validates_name","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_add_field_validates_required_params","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_add_field_unknown_table_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_form_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_form_unknown_table_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_import_records_from_csv_requires_attachment","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_infer_csv_type_picks_sensible_types","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_humanize_slug_to_label","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_table_with_fields_populates_display_name_and_labels","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_slugify_column_handles_edges","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_form_auto_attaches_fields","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_report_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_report_rejects_chart_subtype_as_report_type","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_report_chart_rejects_invalid_chart_type","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_dashboard_validates_name","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_workflow_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_workflow_schedule_requires_cron","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_saved_view_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_saved_view_rejects_unknown_view_type","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_saved_view_unknown_table_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_add_workflow_trigger_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_add_workflow_trigger_unknown_workflow_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_add_workflow_trigger_schedule_requires_cron","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_lookup_validates_type","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_lookup_static_requires_options","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_relationship_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_relationship_rejects_unknown_type","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_relationship_rejects_same_table","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_save_workflow_steps_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_save_workflow_steps_unknown_workflow_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_insert_records_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_field_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_field_unknown_table_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_delete_field_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_delete_table_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_delete_table_unknown_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_form_layout_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_form_layout_unknown_form_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_validation_rule_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_validation_rule_rejects_unknown_type","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_add_dashboard_widget_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_add_dashboard_widget_rejects_unknown_widget_type","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_add_dashboard_widget_rejects_invalid_col_span","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_add_dashboard_widget_unknown_dashboard_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_add_dashboard_widget_unknown_source_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_inspect_schema_returns_all_resource_keys","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_report_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_report_unknown_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_workflow_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_workflow_unknown_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_workflow_switching_to_scheduled_requires_cron","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_remove_dashboard_widget_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_remove_dashboard_widget_unknown_dashboard_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_remove_dashboard_widget_no_match_raises","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_report_chart_requires_group_by","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_report_chart_mirrors_config_for_charts_page","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_report_chart_requires_source_table","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_report_kanban_requires_column_field","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_report_kanban_lookup_column_order_dedupes","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_workflow_rejects_blank_steps_for_non_manual","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_workflow_rejects_manual_without_steps_too","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_add_dashboard_widget_handler_supports_packing_and_count","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_report_schedule_populates_required_slots","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_report_kanban_handles_all_slots","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_create_report_map_requires_lat_lng","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_app_icon_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_app_icon_rejects_unknown_icon","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_app_icon_happy_path","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_dashboard_icon_validates_required","PASSED"],
+  ["test_system_tools","TestBuilderHandlers","test_update_dashboard_icon_unknown_dashboard_raises","PASSED"],
+  // ── unit/test_token_limit.py ──
+  ["test_token_limit","TestTokenLimitError","test_message_text_is_exact","PASSED"],
+  ["test_token_limit","TestTokenLimitError","test_output_under_cap_returns_none","PASSED"],
+  ["test_token_limit","TestTokenLimitError","test_output_at_cap_errors","PASSED"],
+  ["test_token_limit","TestTokenLimitError","test_output_over_cap_errors","PASSED"],
+  ["test_token_limit","TestTokenLimitError","test_just_under_cap_is_allowed","PASSED"],
+  ["test_token_limit","TestTokenLimitError","test_no_cap_configured_returns_none","PASSED"],
+  ["test_token_limit","TestTurnAccounting","test_final_output_tracks_last_turn_not_cumulative","PASSED"],
+  ["test_token_limit","TestTurnAccounting","test_multiturn_cumulative_over_cap_does_not_false_trigger","PASSED"],
+  ["test_token_limit","TestTurnAccounting","test_truncated_final_turn_triggers","PASSED"],
+  ["test_token_limit","TestTurnAccounting","test_handles_missing_usage","PASSED"],
+  ["test_token_limit","TestCollateResponse","test_text_only_reply_is_done","PASSED"],
+  ["test_token_limit","TestCollateResponse","test_tool_use_is_not_done","PASSED"],
+  ["test_token_limit","TestCollateResponse","test_tool_use_stop_reason_but_no_tool_blocks_is_done","PASSED"],
+  // ── unit/test_workflow_record_action.py ──
+  ["test_workflow_record_action","TestWorkflowRecordAction","test_create_record_coerces_string_numerics","PASSED"],
+  ["test_workflow_record_action","TestWorkflowRecordAction","test_create_record_coerces_token_rendered_numerics","PASSED"],
+  ["test_workflow_record_action","TestWorkflowRecordAction","test_update_record_coerces_string_numerics","PASSED"],
+  ["test_workflow_record_action","TestWorkflowRecordAction","test_create_record_rejects_garbage_numeric_as_null","PASSED"],
+  ["test_workflow_record_action","TestWorkflowRecordAction","test_create_record_missing_table_id_raises","PASSED"],
+  ["test_workflow_record_action","TestWorkflowRecordAction","test_update_record_unresolved_id_raises","PASSED"],
+  ["test_workflow_record_action","TestWorkflowRecordAction","test_create_record_unresolved_template_inserts_null","PASSED"],
+  ["test_workflow_record_action","TestWorkflowRecordAction","test_create_record_partial_template_still_nulls","PASSED"],
+  ["test_workflow_record_action","TestWorkflowRecordAction","test_update_record_unresolved_template_writes_null","XFAILED"],
+];
+
+const INTEGRATION_FILES = new Set([
+  "test_agents_tools_secrets","test_ai_builder","test_app_integrations_route","test_app_lifecycle",
+  "test_auth_api","test_datagrids_rules_validations","test_env_superadmin_access",
+  "test_forms_defaults_child_grids","test_org_app_security","test_org_integrations_route",
+  "test_permissions","test_reports_charts","test_superadmin_org_creation",
+  "test_tables_relations_datatypes","test_user_search","test_workflows_and_nodes"
+]);
+
+function getType(file) { return INTEGRATION_FILES.has(file) ? "integration" : "unit"; }
+
+// Populate file filter
+const fileSelect = document.getElementById('filter-file');
+const allFiles = [...new Set(TESTS.map(t => t[0]))].sort();
+allFiles.forEach(f => {
+  const o = document.createElement('option');
+  o.value = f; o.textContent = f.replace(/_/g,' ');
+  fileSelect.appendChild(o);
+});
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const fs = document.getElementById('filter-status').value;
+  const ft = document.getElementById('filter-type').value;
+  const ff = document.getElementById('filter-file').value;
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  let count = 0;
+  TESTS.forEach(([file, cls, name, status]) => {
+    const type = getType(file);
+    if (fs && status !== fs) return;
+    if (ft && type !== ft) return;
+    if (ff && file !== ff) return;
+    if (q && !file.includes(q) && !cls.toLowerCase().includes(q) && !name.toLowerCase().includes(q)) return;
+    count++;
+    const tr = document.createElement('tr');
+    const statusBadge = status === 'PASSED' ? `<span class="badge-pass">PASSED</span>`
+      : status === 'XFAILED' ? `<span class="badge-xfail">XFAILED</span>`
+      : `<span class="badge-fail">FAILED</span>`;
+    const typeBadge = type === 'unit'
+      ? `<span class="type-badge unit">unit</span>`
+      : `<span class="type-badge">integ</span>`;
+    tr.innerHTML = `
+      <td class="file-cell">${file}</td>
+      <td class="class-cell">${cls}</td>
+      <td class="name-cell">${name}</td>
+      <td>${typeBadge}</td>
+      <td>${statusBadge}</td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('count-label').textContent = `Showing ${count} of ${TESTS.length} tests`;
+  document.getElementById('no-results').style.display = count === 0 ? 'block' : 'none';
+}
+
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('filter-status').addEventListener('change', render);
+document.getElementById('filter-type').addEventListener('change', render);
+document.getElementById('filter-file').addEventListener('change', render);
+render();
+</script>
+</body>
+</html>

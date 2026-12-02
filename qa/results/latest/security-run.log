@@ -1,0 +1,329 @@
+
+ƒ ?ƒ? security ƒ?ƒ?
+============================= test session starts =============================
+platform win32 -- Python 3.14.3, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\kuddaraju\AppData\Local\uv\cache\builds-v0\.tmp8B6eJ9\Scripts\python.exe
+cachedir: .pytest_cache
+metadata: {'Python': '3.14.3', 'Platform': 'Windows-11-10.0.22631-SP0', 'Packages': {'pytest': '9.0.2', 'pluggy': '1.6.0'}, 'Plugins': {'html': '4.2.0', 'metadata': '3.1.1', 'anyio': '4.12.1', 'deepeval': '4.1.1', 'Faker': '40.31.0', 'langsmith': '0.10.5', 'asyncio': '1.3.0', 'env': '1.6.0', 'repeat': '0.9.4', 'rerunfailures': '16.4', 'xdist': '3.8.0'}, 'JAVA_HOME': 'C:\\Program Files\\Microsoft\\jdk-21.0.11.10-hotspot\\'}
+rootdir: C:\kiranworkspace\pikegit\KBase\qa
+configfile: pyproject.toml
+plugins: html-4.2.0, metadata-3.1.1, anyio-4.12.1, deepeval-4.1.1, Faker-40.31.0, langsmith-0.10.5, asyncio-1.3.0, env-1.6.0, repeat-0.9.4, rerunfailures-16.4, xdist-3.8.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 253 items
+
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[().__class__.__bases__[0].__subclasses__0] PASSED [  0%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[(1).__class__.__mro__[-1].__subclasses__] PASSED [  0%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[__import__('os').system('id')] PASSED [  1%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[__import__('os').popen('whoami').read()] PASSED [  1%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[__import__('subprocess').check_output(['] PASSED [  1%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[open('/etc/passwd').read()] PASSED [  2%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[exec('print(1)')] PASSED [  2%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[eval('1+1')] PASSED [  3%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[compile('x=1',_'<s>',_'exec')] PASSED [  3%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[globals()] PASSED [  3%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[locals()] PASSED [  4%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[vars()] PASSED [  4%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[dir()] PASSED [  5%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[getattr({},_'keys')] PASSED [  5%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[setattr({},_'x',_1)] PASSED [  5%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[[].__class__] PASSED [  6%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[{}.__class__] PASSED [  6%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload["".__class__] PASSED [  7%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload["".__class__.__base__] PASSED [  7%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[type(1)] PASSED [  7%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[type] PASSED [  8%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[help] PASSED [  8%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[breakpoint()] PASSED [  9%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[input()] PASSED [  9%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[print('rce')] PASSED [  9%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[[x_for_x_in_range(10)]] PASSED [ 10%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[{x:_x_for_x_in_range(5)}] PASSED [ 10%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[(x_for_x_in_range(5))] PASSED [ 11%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[lambda_x:_x] PASSED [ 11%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[(lambda:_1)()] PASSED [ 11%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[a_=_1] PASSED [ 12%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[del_a] PASSED [ 12%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[import_os] PASSED [ 13%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[from_os_import_system] PASSED [ 13%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[yield_1] PASSED [ 13%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[return_1] PASSED [ 14%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[raise_ValueError] PASSED [ 14%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[class_X:_pass] PASSED [ 15%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[def_f():_pass] PASSED [ 15%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[__builtins__] PASSED [ 15%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[__builtins__['eval']('1')] PASSED [ 16%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[().__class__.__bases__[0].__subclasses__1] PASSED [ 16%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[{}.__class__.mro()[1].__subclasses__()] PASSED [ 16%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload["".join(['a',_'b'])] PASSED [ 17%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[[1,2,3][0]] PASSED [ 17%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[{'a':_1}['a']] PASSED [ 18%]
+qa\automation\security\test_formula_rce_payloads.py::test_safe_eval_rejects_malicious_payload[True_if_(1).__class___else_False] PASSED [ 18%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[().__class__.__bases__[0].__subclasses__0] PASSED [ 18%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[(1).__class__.__mro__[-1].__subclasses__] PASSED [ 19%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[__import__('os').system('id')] PASSED [ 19%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[__import__('os').popen('whoami').read()] PASSED [ 20%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[__import__('subprocess').check_output(['] PASSED [ 20%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[open('/etc/passwd').read()] PASSED [ 20%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[exec('print(1)')] PASSED [ 21%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[eval('1+1')] PASSED [ 21%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[compile('x=1',_'<s>',_'exec')] PASSED [ 22%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[globals()] PASSED [ 22%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[locals()] PASSED [ 22%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[vars()] PASSED [ 23%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[dir()] PASSED [ 23%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[getattr({},_'keys')] PASSED [ 24%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[setattr({},_'x',_1)] PASSED [ 24%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[[].__class__] PASSED [ 24%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[{}.__class__] PASSED [ 25%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none["".__class__] PASSED [ 25%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none["".__class__.__base__] PASSED [ 26%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[type(1)] PASSED [ 26%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[type] PASSED [ 26%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[help] PASSED [ 27%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[breakpoint()] PASSED [ 27%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[input()] PASSED [ 28%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[print('rce')] PASSED [ 28%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[[x_for_x_in_range(10)]] PASSED [ 28%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[{x:_x_for_x_in_range(5)}] PASSED [ 29%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[(x_for_x_in_range(5))] PASSED [ 29%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[lambda_x:_x] PASSED [ 30%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[(lambda:_1)()] PASSED [ 30%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[a_=_1] PASSED [ 30%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[del_a] PASSED [ 31%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[import_os] PASSED [ 31%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[from_os_import_system] PASSED [ 32%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[yield_1] PASSED [ 32%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[return_1] PASSED [ 32%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[raise_ValueError] PASSED [ 33%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[class_X:_pass] PASSED [ 33%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[def_f():_pass] PASSED [ 33%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[__builtins__] PASSED [ 34%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[__builtins__['eval']('1')] PASSED [ 34%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[().__class__.__bases__[0].__subclasses__1] PASSED [ 35%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[{}.__class__.mro()[1].__subclasses__()] PASSED [ 35%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none["".join(['a',_'b'])] PASSED [ 35%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[[1,2,3][0]] PASSED [ 36%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[{'a':_1}['a']] PASSED [ 36%]
+qa\automation\security\test_formula_rce_payloads.py::test_evaluate_formula_swallows_to_none[True_if_(1).__class___else_False] PASSED [ 37%]
+qa\automation\security\test_formula_rce_payloads.py::test_attribute_access_is_blocked PASSED [ 37%]
+qa\automation\security\test_formula_rce_payloads.py::test_subscript_is_blocked PASSED [ 37%]
+qa\automation\security\test_formula_rce_payloads.py::test_method_call_via_dotted_name_is_blocked PASSED [ 38%]
+qa\automation\security\test_formula_rce_payloads.py::test_lambda_is_blocked PASSED [ 38%]
+qa\automation\security\test_formula_rce_payloads.py::test_comprehension_is_blocked PASSED [ 39%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[{a} + {b}-record0-5] PASSED [ 39%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[{a} * {b} + 1-record1-21] PASSED [ 39%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[UPPER({name})-record2-ALICE] PASSED [ 40%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[CONCAT({first}, ' ', {last})-record3-Ada Lovelace] PASSED [ 40%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[IF({x} > 5, 'big', 'small')-record4-big] PASSED [ 41%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[IF({x} > 5, 'big', 'small')-record5-small] PASSED [ 41%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[LEN({s})-record6-5] PASSED [ 41%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[ROUND({n}, 2)-record7-3.14] PASSED [ 42%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[AND({a}, {b})-record8-False] PASSED [ 42%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[OR({a}, {b})-record9-True] PASSED [ 43%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[NOT({a})-record10-True] PASSED [ 43%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[COALESCE({a}, {b}, 'default')-record11-default] PASSED [ 43%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[ABS({n})-record12-7] PASSED [ 44%]
+qa\automation\security\test_formula_rce_payloads.py::test_benign_formulas_still_evaluate[MAX({a}, {b}, {c})-record13-5] PASSED [ 44%]
+qa\automation\security\test_formula_rce_payloads.py::test_validate_formula_accepts_known_fields PASSED [ 45%]
+qa\automation\security\test_formula_rce_payloads.py::test_validate_formula_rejects_unknown_fields PASSED [ 45%]
+qa\automation\security\test_owasp_smoke.py::test_unauthenticated_request_returns_401 PASSED [ 45%]
+qa\automation\security\test_owasp_smoke.py::test_malformed_jwt_is_rejected PASSED [ 46%]
+qa\automation\security\test_owasp_smoke.py::test_jwt_with_alg_none_is_rejected PASSED [ 46%]
+qa\automation\security\test_owasp_smoke.py::test_cross_user_resource_access_is_403 PASSED [ 47%]
+qa\automation\security\test_owasp_smoke.py::test_password_is_never_echoed PASSED [ 47%]
+qa\automation\security\test_owasp_smoke.py::test_register_does_not_leak_hashed_password PASSED [ 47%]
+qa\automation\security\test_owasp_smoke.py::test_header_injection_in_email_is_rejected PASSED [ 48%]
+qa\automation\security\test_owasp_smoke.py::test_register_rejects_empty_password XFAIL [ 48%]
+qa\automation\security\test_report_lookup_injection.py::TestReportLookupInjection::test_injectable_lookup_col_is_skipped_not_executed[status" = '' OR 1=1 OR "status] PASSED [ 49%]
+qa\automation\security\test_report_lookup_injection.py::TestReportLookupInjection::test_injectable_lookup_col_is_skipped_not_executed[status") OR (SELECT 1)=(SELECT] PASSED [ 49%]
+qa\automation\security\test_report_lookup_injection.py::TestReportLookupInjection::test_injectable_lookup_col_is_skipped_not_executed[status"; DROP TABLE users; --] PASSED [ 49%]
+qa\automation\security\test_report_lookup_injection.py::TestReportLookupInjection::test_injectable_lookup_col_is_skipped_not_executed[status" = ANY(:x) UNION SELECT] PASSED [ 50%]
+qa\automation\security\test_report_lookup_injection.py::TestReportLookupInjection::test_quote_free_payload_cannot_execute_injected_sql PASSED [ 50%]
+qa\automation\security\test_report_lookup_injection.py::TestReportLookupInjection::test_valid_lookup_col_still_filters PASSED [ 50%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[users;_DROP_TABLE_x] PASSED [ 51%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[users";_DROP_TABLE_users;_--] PASSED [ 51%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[';_DROP_TABLE_users--] PASSED [ 52%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col";_DROP_COLUMN_id] PASSED [ 52%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col")_UNION_SELECT_*_FROM_users--] PASSED [ 52%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col`] PASSED [ 53%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col\\] PASSED [ 53%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col;] PASSED [ 54%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col_DROP] PASSED [ 54%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col--] PASSED [ 54%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col/*comment*/] PASSED [ 55%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[1col] PASSED [ 55%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[9invalid] PASSED [ 56%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[-prefix] PASSED [ 56%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[.startswith_dot] PASSED [ 56%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[endswith_dot.] PASSED [ 57%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[two..dots] PASSED [ 57%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[a.b.c] PASSED [ 58%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[schema.table.column] PASSED [ 58%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[');_INSERT_INTO_audit_VALUES_(1)--] PASSED [ 58%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col_WHERE_1=1] PASSED [ 59%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col_OR_1=1] PASSED [ 59%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[$injected] PASSED [ 60%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col$] PASSED [ 60%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col_with_space] PASSED [ 60%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col\\twith\\ttab] PASSED [ 61%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col\\nwith\\nnewline] PASSED [ 61%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col'quote] PASSED [ 62%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col"dquote] PASSED [ 62%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col(paren] PASSED [ 62%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col)paren] PASSED [ 63%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col[bracket] PASSED [ 63%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col]bracket] PASSED [ 64%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col{brace] PASSED [ 64%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col}brace] PASSED [ 64%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col<lt] PASSED [ 65%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col>gt] PASSED [ 65%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col,comma] PASSED [ 66%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col@at] PASSED [ 66%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col#hash] PASSED [ 66%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col!bang] PASSED [ 67%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col*star] PASSED [ 67%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col+plus] PASSED [ 67%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col=eq] PASSED [ 68%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col%pct] PASSED [ 68%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col^caret] PASSED [ 69%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col~tilde] PASSED [ 69%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col?qm] PASSED [ 69%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col:colon] PASSED [ 70%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col|pipe] PASSED [ 70%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_bare[col&amp] PASSED [ 71%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[users;_DROP_TABLE_x] PASSED [ 71%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[users";_DROP_TABLE_users;_--] PASSED [ 71%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[';_DROP_TABLE_users--] PASSED [ 72%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col";_DROP_COLUMN_id] PASSED [ 72%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col")_UNION_SELECT_*_FROM_users--] PASSED [ 73%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col`] PASSED [ 73%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col\\] PASSED [ 73%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col;] PASSED [ 74%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col_DROP] PASSED [ 74%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col--] PASSED [ 75%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col/*comment*/] PASSED [ 75%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[1col] PASSED [ 75%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[9invalid] PASSED [ 76%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[-prefix] PASSED [ 76%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[.startswith_dot] PASSED [ 77%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[endswith_dot.] PASSED [ 77%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[two..dots] PASSED [ 77%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[a.b.c] PASSED [ 78%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[schema.table.column] PASSED [ 78%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[');_INSERT_INTO_audit_VALUES_(1)--] PASSED [ 79%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col_WHERE_1=1] PASSED [ 79%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col_OR_1=1] PASSED [ 79%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[$injected] PASSED [ 80%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col$] PASSED [ 80%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col_with_space] PASSED [ 81%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col\\twith\\ttab] PASSED [ 81%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col\\nwith\\nnewline] PASSED [ 81%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col'quote] PASSED [ 82%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col"dquote] PASSED [ 82%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col(paren] PASSED [ 83%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col)paren] PASSED [ 83%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col[bracket] PASSED [ 83%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col]bracket] PASSED [ 84%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col{brace] PASSED [ 84%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col}brace] PASSED [ 84%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col<lt] PASSED [ 85%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col>gt] PASSED [ 85%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col,comma] PASSED [ 86%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col@at] PASSED [ 86%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col#hash] PASSED [ 86%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col!bang] PASSED [ 87%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col*star] PASSED [ 87%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col+plus] PASSED [ 88%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col=eq] PASSED [ 88%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col%pct] PASSED [ 88%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col^caret] PASSED [ 89%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col~tilde] PASSED [ 89%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col?qm] PASSED [ 90%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col:colon] PASSED [ 90%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col|pipe] PASSED [ 90%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_malicious_payload_qualified[col&amp] PASSED [ 91%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_accepts_safe_bare_names[orders] PASSED [ 91%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_accepts_safe_bare_names[customers] PASSED [ 92%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_accepts_safe_bare_names[_underscore_lead] PASSED [ 92%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_accepts_safe_bare_names[col1] PASSED [ 92%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_accepts_safe_bare_names[snake_case_name] PASSED [ 93%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_accepts_safe_bare_names[App_Schema_2025] PASSED [ 93%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_accepts_safe_qualified_names[app_acme_a1b2c3.customers] PASSED [ 94%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_accepts_safe_qualified_names[schema.table] PASSED [ 94%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_accepts_safe_qualified_names[_under.name] PASSED [ 94%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_accepts_safe_qualified_names[App.Table] PASSED [ 95%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_overlong_input PASSED [ 95%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_empty_and_whitespace PASSED [ 96%]
+qa\automation\security\test_sql_identifier_injection.py::test_validate_ident_rejects_none PASSED [ 96%]
+qa\automation\security\test_uuid_entropy.py::test_browser_uuidv4_is_unique_and_high_entropy SKIPPED [ 96%]
+qa\automation\security\test_uuid_entropy.py::test_constant_placeholder_uuid_matches_documented_shape PASSED [ 97%]
+qa\automation\security\test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_designated_approver_is_authorized PASSED [ 97%]
+qa\automation\security\test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_app_member_is_authorized PASSED [ 98%]
+qa\automation\security\test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_any_member_when_approver_unset PASSED [ 98%]
+qa\automation\security\test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_non_member_non_approver_is_forbidden PASSED [ 98%]
+qa\automation\security\test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_non_member_denied_even_when_approver_unset PASSED [ 99%]
+qa\automation\security\test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_cross_tenant_member_is_forbidden PASSED [ 99%]
+qa\automation\security\test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_unknown_approval_raises_not_found PASSED [100%]Running teardown with pytest sessionfinish...
+
+
+============================== warnings summary ===============================
+backend\app\schemas\data_grid.py:33
+  C:\kiranworkspace\pikegit\KBase\backend\app\schemas\data_grid.py:33: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    class DataGridResponse(BaseModel):
+
+backend\app\schemas\rule.py:54
+  C:\kiranworkspace\pikegit\KBase\backend\app\schemas\rule.py:54: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    class RuleResponse(BaseModel):
+
+backend\app\schemas\rule.py:139
+  C:\kiranworkspace\pikegit\KBase\backend\app\schemas\rule.py:139: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    class RuleBindingResponse(BaseModel):
+
+backend\app\api\routes\workflow_secrets.py:34
+  C:\kiranworkspace\pikegit\KBase\backend\app\api\routes\workflow_secrets.py:34: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.12/migration/
+    class SecretResponse(BaseModel):
+
+automation/security/test_owasp_smoke.py: 25 warnings
+automation/security/test_report_lookup_injection.py: 198 warnings
+automation/security/test_workflow_approval_authz.py: 147 warnings
+  C:\kiranworkspace\pikegit\KBase\backend\.venv\Lib\site-packages\sqlalchemy\sql\schema.py:3624: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore
+
+automation/security/test_owasp_smoke.py::test_cross_user_resource_access_is_403
+automation/security/test_owasp_smoke.py::test_cross_user_resource_access_is_403
+automation/security/test_owasp_smoke.py::test_password_is_never_echoed
+  C:\kiranworkspace\pikegit\KBase\backend\app\auth\jwt.py:14: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    expire = datetime.utcnow() + expires_delta
+
+automation/security/test_owasp_smoke.py: 2 warnings
+automation/security/test_report_lookup_injection.py: 36 warnings
+automation/security/test_workflow_approval_authz.py: 7 warnings
+  C:\kiranworkspace\pikegit\KBase\backend\app\audit\emitter.py:56: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    created_at=datetime.utcnow(),
+
+automation/security/test_report_lookup_injection.py: 12 warnings
+  C:\kiranworkspace\pikegit\KBase\backend\app\services\record_service.py:1884: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now = datetime.utcnow()
+
+automation/security/test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_designated_approver_is_authorized
+automation/security/test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_app_member_is_authorized
+automation/security/test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_any_member_when_approver_unset
+automation/security/test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_non_member_non_approver_is_forbidden
+automation/security/test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_non_member_denied_even_when_approver_unset
+automation/security/test_workflow_approval_authz.py::TestWorkflowApprovalAuthz::test_cross_tenant_member_is_forbidden
+  C:\kiranworkspace\pikegit\KBase\qa\automation\security\test_workflow_approval_authz.py:84: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    id=str(uuid.uuid4()), workflow_id=wf.id, triggered_at=datetime.utcnow(),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\kiranworkspace\pikegit\KBase\qa\results\latest\security-junit.xml -
+Test 
+automation/security/test_uuid_entropy.py::test_browser_uuidv4_is_unique_and_hig
+h_entropy was skipped. Reason: 
+('C:\\kiranworkspace\\pikegit\\KBase\\qa\\automation\\security\\test_uuid_entro
+py.py', 62, 'Skipped: playwright not installed — run npm install in 
+qa/automation/e2e first')
+- Generated html report: file:///C:/kiranworkspace/pikegit/KBase/qa/results/latest/security-report.html -
+========== 251 passed, 1 skipped, 1 xfailed, 440 warnings in 20.79s ===========
+[security] OK
+
+ƒ ?ƒ? phase summary ƒ?ƒ?
+  security           exit 0

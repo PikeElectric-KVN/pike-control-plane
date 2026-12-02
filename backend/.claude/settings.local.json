@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m uv run python -c \"from app.main import app; print\\(''✓ app imports OK''\\)\")",
+      "Bash(python -m uv add \"pydantic[email]\")",
+      "Bash(python -m uv run python -c \"from app.main import app; print\\(''app imports OK''\\)\")",
+      "Bash(python -m uv run pytest tests/unit -v)",
+      "Bash(npm run:*)",
+      "Bash(xargs grep:*)",
+      "Bash(find /c/kiran/pikefrontend -name *workflow* -type f)"
+    ]
+  }
+}

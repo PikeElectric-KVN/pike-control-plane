@@ -1,0 +1,7 @@
+name: assets
+max_warnings: 6
+expect_tables: [Assets, Locations]
+prompt: |
+  Track company equipment: laptops, tools, vehicles. Each asset has a tag, a
+  type, who it is issued to and where it lives. I want to open a location and
+  see everything at it, and find anything that has not been seen in a year.

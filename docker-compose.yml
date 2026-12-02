@@ -1,0 +1,62 @@
+services:
+
+  # ── PostgreSQL ──────────────────────────────────────────────────────────────
+  postgres:
+    # pgvector image = stock Postgres 16 + the `vector` extension preinstalled
+    # (needed for the Knowledge Base RAG feature; `CREATE EXTENSION vector`
+    # runs in migration 138). Drop-in replacement for postgres:16-alpine.
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pikeadmin
+      POSTGRES_PASSWORD: pikepassword
+      POSTGRES_DB: pikedb
+    ports:
+      - "5432:5432"       # expose to host so you can connect via pgAdmin / DBeaver
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pikeadmin -d pikedb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Backend (FastAPI) ───────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    # Load everything from backend/.env, then override the three values that
+    # must point to Docker service names / Docker-host URLs instead.
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://pikeadmin:pikepassword@postgres:5432/pikedb
+      BACKEND_URL: http://localhost:8000
+      FRONTEND_URL: http://localhost:3000
+      # Inline comments in .env can confuse some parsers — set this cleanly here
+      MICROSOFT_TENANT_ID: common
+    depends_on:
+      postgres:
+        condition: service_healthy   # waits until Postgres passes its healthcheck
+
+  # ── Frontend (React → nginx) ────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Vite bakes this URL into the JS bundle at build time.
+        # localhost:8000 works because Docker exposes the backend port to your host.
+        VITE_API_BASE_URL: http://localhost:8000/api/v1
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:   # named volume — data survives container restarts

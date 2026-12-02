@@ -1,0 +1,7 @@
+name: events
+max_warnings: 6
+expect_tables: [Events, Attendees]
+prompt: |
+  We run training events. I need the schedule of events with dates, venues and
+  capacity, and who has registered for each one. Show the calendar, and make it
+  obvious when an event is close to full.

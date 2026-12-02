@@ -1,0 +1,103 @@
+# Local development stack with live reload. Everything runs in Docker; no
+# Python/uv/Node needed on the host.
+#
+#   docker compose -f docker-compose.dev.yml up --build
+#
+# Frontend (Vite + HMR): http://localhost:3000
+# Backend  (FastAPI --reload): http://localhost:8000  (docs at /docs)
+# Postgres: localhost:5432  (pikeadmin / pikepassword / pikedb)
+#
+# Source is bind-mounted, so edits on the host reload inside the containers
+# (Docker Desktop's VirtioFS forwards file events). Rebuild with --build only
+# when backend dependencies (pyproject.toml / uv.lock) change.
+#
+# Behind the corporate Netskope proxy, containers must trust its CA or npm/HTTPS
+# calls fail with SELF_SIGNED_CERT_IN_CHAIN. One-time setup (.certs/ is gitignored):
+#
+#   mkdir -p .certs
+#   security find-certificate -a -e certadmin@netskope.com -p \
+#     /Library/Keychains/System.keychain > .certs/netskope.pem
+#   docker compose -f docker-compose.dev.yml run --rm --no-deps backend \
+#     sh -c 'cat $(python -c "import certifi;print(certifi.where())")' > .certs/ca-bundle.pem
+#   cat .certs/netskope.pem >> .certs/ca-bundle.pem
+
+services:
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pikeadmin
+      POSTGRES_PASSWORD: pikepassword
+      POSTGRES_DB: pikedb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pikeadmin -d pikedb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      # Lets the image build trust the corporate proxy when it fetches the
+      # SQL Server ODBC driver. Not behind one? `touch .certs/netskope.pem`.
+      secrets:
+        - extra_ca
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://pikeadmin:pikepassword@postgres:5432/pikedb
+      BACKEND_URL: http://localhost:8000
+      FRONTEND_URL: http://localhost:3000
+      MICROSOFT_TENANT_ID: common
+      # Corporate TLS proxy (Netskope) re-signs HTTPS; trust its CA for outbound
+      # calls (Azure OpenAI, etc.). See .certs/ note at the top of this file.
+      SSL_CERT_FILE: /certs/ca-bundle.pem
+      REQUESTS_CA_BUNDLE: /certs/ca-bundle.pem
+    ports:
+      - "8000:8000"
+    # Only source dirs are mounted — mounting all of ./backend would hide the
+    # image's /app/.venv. Migrations run from the app's lifespan on each start.
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/alembic:/app/alembic
+      - ./backend/alembic_data:/app/alembic_data
+      - ./backend/alembic.ini:/app/alembic.ini
+      - ./backend/alembic_data.ini:/app/alembic_data.ini
+      - ./.certs:/certs:ro
+    command: ["uvicorn", "app.main:app", "--reload", "--reload-dir", "/app/app", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    environment:
+      # Browser talks to the backend directly (CORS allows FRONTEND_URL above);
+      # the vite.config.ts /api proxy targets 127.0.0.1, which is the container itself.
+      VITE_API_BASE_URL: http://localhost:8000/api/v1
+      NODE_EXTRA_CA_CERTS: /certs/netskope.pem
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      # Linux node_modules kept in a volume so they never mix with a host install.
+      - frontend_node_modules:/app/node_modules
+      - ./.certs:/certs:ro
+    command: ["sh", "-c", "npm ci --no-audit --no-fund && npx vite --host 0.0.0.0 --port 3000"]
+    depends_on:
+      - backend
+
+secrets:
+  extra_ca:
+    file: ./.certs/netskope.pem
+
+volumes:
+  postgres_data:
+  frontend_node_modules:

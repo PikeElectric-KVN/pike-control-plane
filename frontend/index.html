@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <!-- viewport-fit=cover lets the standalone app paint into the notch / home-bar
+         safe areas on iPhone; the CSS uses env(safe-area-inset-*) to pad around them. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1866C1" />
+    <title>KBase</title>
+
+    <!-- ── iOS / Safari PWA support ─────────────────────────────────────────────
+         iOS does not read the web manifest for the home-screen icon, title, or
+         status-bar style — it needs these Apple-specific tags. Without them an
+         "Add to Home Screen" install gets a blurry page screenshot for an icon
+         and the default status bar. apple-mobile-web-app-capable also makes the
+         installed launch run standalone (no Safari chrome). -->
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="KBase" />
+    <!-- Fonts are self-hosted from /public/fonts and declared in src/index.css —
+         published apps must run offline, and the Google Fonts <link> that used
+         to live here left the whole app in a fallback face without a network.
+         Preload the latin subsets so text doesn't flash unstyled; the rest of
+         the faces load on demand via their unicode-range. -->
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

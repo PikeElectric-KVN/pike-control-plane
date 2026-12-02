@@ -1,0 +1,55 @@
+# One malicious SQL identifier payload per line. provisioning_service._validate_ident
+# must reject every line below by raising ValidationError. A passing test = the
+# regex allowlist holds firm against every attempted DDL injection vector.
+
+users; DROP TABLE x
+users"; DROP TABLE users; --
+'; DROP TABLE users--
+col"; DROP COLUMN id
+col") UNION SELECT * FROM users--
+col`
+col\
+col;
+col DROP
+col--
+col/*comment*/
+1col
+9invalid
+-prefix
+.startswith_dot
+endswith_dot.
+two..dots
+a.b.c
+schema.table.column
+'); INSERT INTO audit VALUES (1)--
+col WHERE 1=1
+col OR 1=1
+$injected
+col$
+col with space
+col\twith\ttab
+col\nwith\nnewline
+col'quote
+col"dquote
+col(paren
+col)paren
+col[bracket
+col]bracket
+col{brace
+col}brace
+col<lt
+col>gt
+col,comma
+col@at
+col#hash
+col!bang
+col*star
+col+plus
+col=eq
+col%pct
+col^caret
+col~tilde
+col?qm
+col:colon
+col|pipe
+col&amp

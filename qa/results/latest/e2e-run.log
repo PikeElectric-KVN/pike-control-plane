@@ -1,0 +1,989 @@
+
+� ?�? e2e �?�?
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 001, create_orgs
+INFO  [alembic.runtime.migration] Running upgrade 001 -> 002, create_users
+INFO  [alembic.runtime.migration] Running upgrade 002 -> 003, create_apps
+INFO  [alembic.runtime.migration] Running upgrade 003 -> 004, create_tables_fields
+INFO  [alembic.runtime.migration] Running upgrade 004 -> 005, create_forms
+INFO  [alembic.runtime.migration] Running upgrade 005 -> 006, create_reports_dashboards
+INFO  [alembic.runtime.migration] Running upgrade 006 -> 007, create_workflows
+INFO  [alembic.runtime.migration] Running upgrade 007 -> 008, create_roles_permissions
+INFO  [alembic.runtime.migration] Running upgrade 008 -> 009, create_audit_events
+INFO  [alembic.runtime.migration] Running upgrade 009 -> 010, create_table_relationships
+INFO  [alembic.runtime.migration] Running upgrade 010 -> 011, create_app_versions
+INFO  [alembic.runtime.migration] Running upgrade 011 -> 012, create_memberships_invites
+INFO  [alembic.runtime.migration] Running upgrade 012 -> 013, create_workflow_runs
+INFO  [alembic.runtime.migration] Running upgrade 013 -> 014, add child_sections to forms
+INFO  [alembic.runtime.migration] Running upgrade 014 -> 015, add table_saved_views and record_comments
+INFO  [alembic.runtime.migration] Running upgrade 015 -> 016, add workflow_step_runs table
+INFO  [alembic.runtime.migration] Running upgrade 016 -> 017, add members_can_create_apps to orgs
+INFO  [alembic.runtime.migration] Running upgrade 017 -> 018, create lookups table
+INFO  [alembic.runtime.migration] Running upgrade 018 -> 019, add icon to apps
+INFO  [alembic.runtime.migration] Running upgrade 019 -> 020, add icon_color to apps
+INFO  [alembic.runtime.migration] Running upgrade 020 -> 021, add display_name to tables
+INFO  [alembic.runtime.migration] Running upgrade 021 -> 022, add related_table_id to fields
+INFO  [alembic.runtime.migration] Running upgrade 022 -> 023, add config JSON field to apps
+INFO  [alembic.runtime.migration] Running upgrade 023 -> 024, add published_config to reports and published_layout to dashboards
+INFO  [alembic.runtime.migration] Running upgrade 024 -> 025, add linked_form_id to fields
+INFO  [alembic.runtime.migration] Running upgrade 025 -> 026, add_missing_workflow_columns
+INFO  [alembic.runtime.migration] Running upgrade 026 -> 027, create_notifications
+INFO  [alembic.runtime.migration] Running upgrade 027 -> 028, add_reports_view_id
+INFO  [alembic.runtime.migration] Running upgrade 028 -> 029, add_fields_system_pk_flags
+INFO  [alembic.runtime.migration] Running upgrade 029 -> 030, add_relationship_missing_columns
+INFO  [alembic.runtime.migration] Running upgrade 030 -> 031, add_dashboard_description
+INFO  [alembic.runtime.migration] Running upgrade 031 -> 032, create_views
+INFO  [alembic.runtime.migration] Running upgrade 032 -> 033, create_ai_build_logs
+INFO  [alembic.runtime.migration] Running upgrade 033 -> 034, create_ai_chat_history
+INFO  [alembic.runtime.migration] Running upgrade 034 -> 035, create_workflow_approvals
+INFO  [alembic.runtime.migration] Running upgrade 035 -> 036, migrate_member_role_to_owner
+INFO  [alembic.runtime.migration] Running upgrade 036 -> 037, add_is_super_admin_to_users
+INFO  [alembic.runtime.migration] Running upgrade 037 -> 038, fix_is_super_admin_type
+INFO  [alembic.runtime.migration] Running upgrade 038 -> 039, seed_super_admins
+INFO  [alembic.runtime.migration] Running upgrade 039 -> 040, workflow_graph_nodes
+INFO  [alembic.runtime.migration] Running upgrade 040 -> 041, catchup_missing_columns
+INFO  [alembic.runtime.migration] Running upgrade 041 -> 042, add is_default to table_saved_views
+INFO  [alembic.runtime.migration] Running upgrade 042 -> 043, org_invites table
+INFO  [alembic.runtime.migration] Running upgrade 043 -> 044, add app_creation_role to orgs
+INFO  [alembic.runtime.migration] Running upgrade 044 -> 045, create workflow_secrets table
+INFO  [alembic.runtime.migration] Running upgrade 045 -> 046, create workflow_queue table
+INFO  [alembic.runtime.migration] Running upgrade 046 -> 047, add duration_ms to workflow_runs
+INFO  [alembic.runtime.migration] Running upgrade 047 -> 048, create table_validation_rules
+INFO  [alembic.runtime.migration] Running upgrade 048 -> 049, add label to fields
+INFO  [alembic.runtime.migration] Running upgrade 049 -> 050, add display_order to dashboards
+INFO  [alembic.runtime.migration] Running upgrade 050 -> 051, create runtimes table
+INFO  [alembic.runtime.migration] Running upgrade 051 -> 052, add runtime_id to workflow_queue
+INFO  [alembic.runtime.migration] Running upgrade 052 -> 053, add runtime_id to workflows
+INFO  [alembic.runtime.migration] Running upgrade 053 -> 054, create workflow_triggers table
+INFO  [alembic.runtime.migration] Running upgrade 054 -> 055, add runtime_id to workflow_triggers
+INFO  [alembic.runtime.migration] Running upgrade 055 -> 056, trigger execution controls: concurrency policy, depends_on, queue workflow_id
+INFO  [alembic.runtime.migration] Running upgrade 056 -> 057, add timeout_minutes to workflow_triggers
+INFO  [alembic.runtime.migration] Running upgrade 057 -> 058, add run_id to workflow_queue
+INFO  [alembic.runtime.migration] Running upgrade 058 -> 059, add trigger_id to workflow_runs
+INFO  [alembic.runtime.migration] Running upgrade 059 -> 060, add name to workflow_triggers
+INFO  [alembic.runtime.migration] Running upgrade 060 -> 061, add trigger_id to workflow_queue
+INFO  [alembic.runtime.migration] Running upgrade 061 -> 062, add initial_context to workflow_triggers
+INFO  [alembic.runtime.migration] Running upgrade 062 -> 063, create agents, tools, agent_tools
+INFO  [alembic.runtime.migration] Running upgrade 063 -> 064, create tool_test_jobs
+INFO  [alembic.runtime.migration] Running upgrade 064 -> 065, create agent_chat_messages
+INFO  [alembic.runtime.migration] Running upgrade 065 -> 066, add default_value to fields
+INFO  [alembic.runtime.migration] Running upgrade 066 -> 068, migrate FormField.validation_rules into TableValidationRule
+068_migrate_form_validation_rules: inserted=0 skipped=0 cleared_form_fields=0
+INFO  [alembic.runtime.migration] Running upgrade 068 -> 069, add columns metadata to lookups and auto_populate config to fields
+INFO  [alembic.runtime.migration] Running upgrade 069 -> 070, add is_readonly flag to fields
+INFO  [alembic.runtime.migration] Running upgrade 070 -> 071, add result_format to fields for formula display formatting
+INFO  [alembic.runtime.migration] Running upgrade 071 -> 072, add sequence_config to fields for auto-number column type
+INFO  [alembic.runtime.migration] Running upgrade 072 -> 073, add db_schema column to apps for per-app Postgres schemas
+INFO  [alembic.runtime.migration] Running upgrade 073 -> 074, create app_integrations table
+INFO  [alembic.runtime.migration] Running upgrade 074 -> 075, create org_integrations table
+INFO  [alembic.runtime.migration] Running upgrade 075 -> 076, schema changes for system agents and tools
+INFO  [alembic.runtime.migration] Running upgrade 076 -> 077, seed the system App Builder agent + its system tools
+INFO  [alembic.runtime.migration] Running upgrade 077 -> 078, refresh system tool code blobs from real handler source
+INFO  [alembic.runtime.migration] Running upgrade 078 -> 079, seed App Builder system tools for forms / reports / dashboards / workflows / lookups
+INFO  [alembic.runtime.migration] Running upgrade 079 -> 080, seed App Builder system tools for saved views (kanban/calendar/etc) and extra workflow triggers
+INFO  [alembic.runtime.migration] Running upgrade 080 -> 081, seed system tools that close the 'complete app' gap
+INFO  [alembic.runtime.migration] Running upgrade 081 -> 082, refresh create_report system tool + repair non-canonical report_type values
+INFO  [alembic.runtime.migration] Running upgrade 082 -> 083, seed add_dashboard_widget system tool
+INFO  [alembic.runtime.migration] Running upgrade 083 -> 084, seed update_report / update_workflow / remove_dashboard_widget +
+refresh inspect_schema source so existing rows pick up the expanded scope
+INFO  [alembic.runtime.migration] Running upgrade 084 -> 085, refresh App Builder system prompt with parallel-tool-call guidance
+INFO  [alembic.runtime.migration] Running upgrade 085 -> 086, seed update_app_icon + update_dashboard_icon, refresh prompt + tool schemas
+INFO  [alembic.runtime.migration] Running upgrade 086 -> 087, refresh create_report + update_report: drop x_key/y_keys escape hatch,
+require source table for chart/map/kanban/etc, cross-check group_by column.
+INFO  [alembic.runtime.migration] Running upgrade 087 -> 088, mirror chart config into Charts-page schema so charts render with a source
+INFO  [alembic.runtime.migration] Running upgrade 088 -> 089, create_form auto-attaches FormField rows from the source table
+INFO  [alembic.runtime.migration] Running upgrade 089 -> 090, require column_field on kanban reports + back-fill existing empty boards
+INFO  [alembic.runtime.migration] Running upgrade 090 -> 091, seed ai_builder.import_records_from_csv + attachment-aware prompt
+INFO  [alembic.runtime.migration] Running upgrade 091 -> 092, kanban: populate title_field / column_order / secondary_fields, not just column_field
+INFO  [alembic.runtime.migration] Running upgrade 092 -> 093, kanban: dedupe column_order against lookup option values
+INFO  [alembic.runtime.migration] Running upgrade 093 -> 094, populate table display_name and field labels via the AI builder
+INFO  [alembic.runtime.migration] Running upgrade 094 -> 095, schedule: require + auto-pick date_field / title_field / end_date_field
+INFO  [alembic.runtime.migration] Running upgrade 095 -> 096, dashboard widgets: auto-pack rows + proper count-widget config
+INFO  [alembic.runtime.migration] Running upgrade 096 -> 097, prompt + tool descriptions: say "page", not "dashboard"
+INFO  [alembic.runtime.migration] Running upgrade 097 -> 098, dashboard widgets: non-KPI defaults are full-width, not half-width
+INFO  [alembic.runtime.migration] Running upgrade 098 -> 099, dashboard layout: row.columns must match cell count, not col_span
+INFO  [alembic.runtime.migration] Running upgrade 099 -> 100, create_workflow takes nodes inline � atomic create + steps
+INFO  [alembic.runtime.migration] Running upgrade 100 -> 101, create_workflow: even manual triggers require nodes � no escape hatch
+INFO  [alembic.runtime.migration] Running upgrade 101 -> 102, workflow: canonical action_type list + per-action config cheat sheet
+INFO  [alembic.runtime.migration] Running upgrade 102 -> 103, workflow: strict node_type/action_type enums + python as catch-all
+INFO  [alembic.runtime.migration] Running upgrade 103 -> 104, workflow.flow_graph: auto-synthesize from steps for AI-built workflows
+INFO  [alembic.runtime.migration] Running upgrade 104 -> 105, seed ai_builder.create_agent + ai_builder.create_tool system tools
+INFO  [alembic.runtime.migration] Running upgrade 105 -> 106, refresh create_tool description + system prompt with sandbox rules
+INFO  [alembic.runtime.migration] Running upgrade 106 -> 107, refresh App Builder prompt + add_dashboard_widget desc: pages need content
+INFO  [alembic.runtime.migration] Running upgrade 107 -> 108, seed ai_builder.run_workflow + refresh App Builder prompt with dedupe / tool->workflow guidance
+INFO  [alembic.runtime.migration] Running upgrade 108 -> 109, refresh App Builder prompt with widget stop-condition + push updated seed bodies
+INFO  [alembic.runtime.migration] Running upgrade 109 -> 110, refresh insert_records tool: @attachment refs + svg-column wrap
+INFO  [alembic.runtime.migration] Running upgrade 110 -> 111, refresh tool seeds + App Builder prompt: user-tool sandbox lifted
+INFO  [alembic.runtime.migration] Running upgrade 111 -> 112, refresh tool seeds + App Builder prompt: teach `secrets.get(...)` helper
+INFO  [alembic.runtime.migration] Running upgrade 112 -> 113, create rules + rule_bindings tables (rules engine foundation)
+INFO  [alembic.runtime.migration] Running upgrade 113 -> 114, create data_grids table (Phase 2 of DataGrid feature)
+INFO  [alembic.runtime.migration] Running upgrade 114 -> 115, add kind + default_value_template to rules
+INFO  [alembic.runtime.migration] Running upgrade 115 -> 116, add save_mode column to data_grids
+INFO  [alembic.runtime.migration] Running upgrade 116 -> 117, add lookup_id column to form_fields
+INFO  [alembic.runtime.migration] Running upgrade 117 -> 118, add predicate_json column to rules (for visibility kind)
+INFO  [alembic.runtime.migration] Running upgrade 118 -> 119, add data_grid_attachments to forms; drop legacy child_sections data
+INFO  [alembic.runtime.migration] Running upgrade 119 -> 120, add formula_expression column to rules (for formula kind)
+INFO  [alembic.runtime.migration] Running upgrade 120 -> 121, seed new system tools (DataGrid + unified Rules) + refresh existing tool seeds
+INFO  [alembic.runtime.migration] Running upgrade 121 -> 122, seed 19 new system tools to round out AI builder coverage
+INFO  [alembic.runtime.migration] Running upgrade 122 -> 123, refresh App Builder system prompt with unified-Rules guidance
+INFO  [alembic.runtime.migration] Running upgrade 123 -> 124, refresh create_relationship handler � provision real FK column
+INFO  [alembic.runtime.migration] Running upgrade 124 -> 125, seed 9 workflow-control AI builder tools
+INFO  [alembic.runtime.migration] Running upgrade 125 -> 126, refresh update_workflow_step + add update_workflow_python_code
+INFO  [alembic.runtime.migration] Running upgrade 126 -> 127, rules engine expressiveness � condition tree + multi-field default +
+visibility targets + formula SQL escape hatch
+INFO  [alembic.runtime.migration] Running upgrade 127 -> 128, validation rule engine � structured predicate, binding triggers,
+binding-level disable, rule grouping (folder)
+INFO  [alembic.runtime.migration] Running upgrade 128 -> 129, formula-kind rule improvements
+INFO  [alembic.runtime.migration] Running upgrade 129 -> 130, refresh App Builder prompt + add_dashboard_widget: pages use data_grid, not table
+INFO  [alembic.runtime.migration] Running upgrade 130 -> 131, refresh App Builder: AI tables use standard Postgres column types, not legacy
+INFO  [alembic.runtime.migration] Running upgrade 131 -> 132, refresh App Builder: data_grid widget auto-creates a grid from a table name
+INFO  [alembic.runtime.migration] Running upgrade 132 -> 133, refresh App Builder: support many_to_one + FK always on the many side
+INFO  [alembic.runtime.migration] Running upgrade 133 -> 134, fk relation columns typed uuid (match the id they reference), refresh tools
+INFO  [alembic.runtime.migration] Running upgrade 134 -> 135, refresh App Builder: seed-data FK resolution + singular FK column names
+INFO  [alembic.runtime.migration] Running upgrade 135 -> 136, refresh App Builder: lookups must be bound to a column (grid/form)
+INFO  [alembic.runtime.migration] Running upgrade 136 -> 137, add form_fields.relation_display_field
+INFO  [alembic.runtime.migration] Running upgrade 137 -> 138, create knowledge base (pgvector) + relax app_integrations type constraint
+INFO  [alembic.runtime.migration] Running upgrade 138 -> 139, seed the ai_builder.search_knowledge_base system tool
+INFO  [alembic.runtime.migration] Running upgrade 139 -> 140, attach ai_builder.search_knowledge_base to the App Builder agent
+INFO  [alembic.runtime.migration] Running upgrade 140 -> 141, create mcp_servers + agent_mcp_servers
+INFO  [alembic.runtime.migration] Running upgrade 141 -> 142, add custom-page columns to dashboards
+INFO  [alembic.runtime.migration] Running upgrade 142 -> 143, attachments table, fields.attachment_storage, azure_blob integration type
+INFO  [alembic.runtime.migration] Running upgrade 143 -> 144, add is_readonly flag to form_fields
+INFO  [alembic.runtime.migration] Running upgrade 144 -> 145, drop runtime_id from tools
+INFO  [alembic.runtime.migration] Running upgrade 145 -> 146, tool_test_jobs: purpose + workflow-resume columns
+INFO  [alembic.runtime.migration] Running upgrade 146 -> 147, drop runtime_id from agents
+INFO  [alembic.runtime.migration] Running upgrade 147 -> 148, tool_test_jobs.exec_mode
+INFO  [alembic.runtime.migration] Running upgrade 148 -> 149, form_fields.lookup_field_map
+INFO  [alembic.runtime.migration] Running upgrade 149 -> 150, form_fields.relation_field_map
+INFO  [alembic.runtime.migration] Running upgrade 150 -> 151, form_fields.relation_table_id
+INFO  [alembic.runtime.migration] Running upgrade 151 -> 152, allow azure_openai integration type; drop stale openai embedding rows
+INFO  [alembic.runtime.migration] Running upgrade 152 -> 153, refresh App Builder seeds: file/svg + attachment_storage + typed-formula prompt
+INFO  [alembic.runtime.migration] Running upgrade 153 -> 154, add session_id to agent_chat_messages (per-conversation grouping)
+INFO  [alembic.runtime.migration] Running upgrade 154 -> 155, add session_id + token columns to ai_chat_history
+INFO  [alembic.runtime.migration] Running upgrade 155 -> 156, add portal_only to app_memberships (published-app-only surface gate)
+INFO  [alembic.runtime.migration] Running upgrade 156 -> 157, create sections table (reusable AI-built UI blocks)
+INFO  [alembic.runtime.migration] Running upgrade 157 -> 158, seed create_section system tool + refresh App Builder prompt for Sections
+INFO  [alembic.runtime.migration] Running upgrade 158 -> 159, seed create_custom_page system tool + refresh App Builder prompt
+INFO  [alembic.runtime.migration] Running upgrade 159 -> 160, add view_id to rules (link a rule to a saved SQL View)
+INFO  [alembic.runtime.migration] Running upgrade 160 -> 161, seed create_view system tool + refresh create_rule (view_name)
+INFO  [alembic.runtime.migration] Running upgrade 161 -> 162, add view_param_column to rules (column that fills a view's {} placeholder)
+INFO  [alembic.runtime.migration] Running upgrade 162 -> 163, seed update_section + update_custom_page system tools + refresh App Builder prompt
+INFO  [alembic.runtime.migration] Running upgrade 163 -> 164, create ai_checkpoints table
+INFO  [alembic.runtime.migration] Running upgrade 164 -> 165, create record_tombstones table (deletion markers for incremental/offline sync)
+INFO  [alembic.runtime.migration] Running upgrade 165 -> 166, add table_id to attachments (table-level access control for files)
+INFO  [alembic.runtime.migration] Running upgrade 166 -> 167, add record_id to attachments (per-row access control for files)
+INFO  [alembic.runtime.migration] Running upgrade 167 -> 168, agent_chat_messages: add app_id to scope system-agent sessions per app
+INFO  [alembic.runtime.migration] Running upgrade 168 -> 169, refresh ai_builder.query_records code blob after handler fix
+INFO  [alembic.runtime.migration] Running upgrade 169 -> 170, kb pre-chunked ingestion: source attachment link, chunking mode, embed_text
+INFO  [alembic.runtime.migration] Running upgrade 170 -> 171, refresh ai_builder.search_knowledge_base seed after metadata additions
+INFO  [alembic.runtime.migration] Running upgrade 171 -> 172, knowledge_bases.purpose � designate special-purpose KBs (template bank)
+INFO  [alembic.runtime.migration] Running upgrade 172 -> 173, blob_deletion_queue � durable outbox for Azure blob deletes
+INFO  [alembic.runtime.migration] Running upgrade 173 -> 174, split the KB tool: seed ai_builder.list_knowledge_bases + require a KB name on search
+INFO  [alembic.runtime.migration] Running upgrade 174 -> 175, add composite index audit_events(app_id, created_at)
+INFO  [alembic.runtime.migration] Running upgrade 175 -> 176, seed ai_builder.delete_records tool
+INFO  [alembic.runtime.migration] Running upgrade 176 -> 177, update ai_builder.delete_table tool description (PITAI-528)
+INFO  [alembic.runtime.migration] Running upgrade 177 -> 178, Default new knowledge bases to chunk_size 2000 / chunk_overlap 200.
+INFO  [alembic.runtime.migration] Running upgrade 178 -> 179, seed ai_builder.create_record_page tool + master-detail prompt rules
+INFO  [alembic.runtime.migration] Running upgrade 179 -> 180, Add agent_chat_messages.visibility for app-level (shared) App Builder history.
+INFO  [alembic.runtime.migration] Running upgrade 180 -> 181, re-seed add_dashboard_widget + App Builder prompt for layout primitives
+INFO  [alembic.runtime.migration] Running upgrade 181 -> 182, re-seed the App Builder prompt: banded page layout + a real output ceiling
+INFO  [alembic.runtime.migration] Running upgrade 182 -> 183, re-seed the system tool rows: update_dashboard_layout now documents its shape
+INFO  [alembic.runtime.migration] Running upgrade 183 -> 184, record_comments: one level of replies, edit marker, parsed mentions
+INFO  [alembic.runtime.migration] Running upgrade 184 -> 185, re-seed the App Builder agent + system tools: richer page-widget vocabulary
+INFO  [alembic.runtime.migration] Running upgrade 185 -> 186, re-seed the App Builder agent + system tools: row_height guidance
+INFO  [alembic.runtime.migration] Running upgrade 186 -> 187, allow integration_type='maps' on app_integrations
+INFO  [alembic.runtime.migration] Running upgrade 187 -> 188, re-seed the App Builder agent + system tools: widget vocabulary
+INFO  [alembic.runtime.migration] Running upgrade 188 -> 189, repair cross-table record-page links + re-seed the builder vocabulary
+INFO  [alembic.runtime.migration] Running upgrade 189 -> 190, re-hide the audit columns on existing grids, give viewless grids a default
+view, and re-seed the builder vocabulary
+INFO  [alembic.runtime.migration] 190: audit-column repair touched 0 of 0 grid(s)
+INFO  [alembic.runtime.migration] 190: created 0 default view(s)
+INFO  [alembic.runtime.migration] Running upgrade 190 -> 191, move physical tables from per-app schemas into one per-org schema
+INFO  [alembic.runtime.migration] Running upgrade 191 -> 192, drop the app_tables link � table visibility is org-wide now
+INFO  [alembic.runtime.migration] 192: dropping app_tables (0 links, 0 of them read-only). All org tables are now visible to all apps in the org.
+INFO  [alembic.runtime.migration] Running upgrade 192 -> 193, move jt_* junction tables and seq_field_* sequences into their org schema
+INFO  [alembic.runtime.migration] 193: moved 0 sequence(s) (0 skipped) and 0 junction table(s) (0 skipped) out of public into their org schema
+INFO  [alembic.runtime.migration] Running upgrade 193 -> 194, shard registry: `shards` table and `orgs.shard_id`
+INFO  [alembic.runtime.migration] 194: shard registry created; 0 org(s) placed on shard0
+INFO  [alembic.runtime.migration] Running upgrade 194 -> 195, org quiesce flag: `orgs.data_plane_status`
+INFO  [alembic.runtime.migration] 195: orgs.data_plane_status added; every org is 'active'
+INFO  [alembic.runtime.migration] Running upgrade 195 -> 196, drop the Tier A row tables from the CONTROL database
+WARNI [alembic.runtime.migration] 196: skipping the Tier A drop � DROP_CONTROL_TIER_A is not set. The control database keeps audit_events/attachments/record_comments/record_tombstones/notifications/blob_deletion_queue, so a mis-routed data-plane query still reads an empty table instead of failing. Set the flag once every org is moved and soaked; see this file's header for how to re-run after this no-op has stamped.
+INFO  [alembic.runtime.migration] Running upgrade 196 -> 197, drop the Tier B row tables from the CONTROL database
+WARNI [alembic.runtime.migration] 197: skipping the Tier B drop � DROP_CONTROL_TIER_B is not set. The control database keeps workflow_runs/workflow_step_runs/workflow_approvals/kb_documents/kb_chunks/ai_chat_history/ai_build_logs/agent_chat_messages, so a mis-routed query still reads an empty table instead of failing. Set the flag once every org's Tier B rows are moved and soaked; see this file's header for how to re-run after this no-op has stamped.
+INFO  [alembic.runtime.migration] Running upgrade 197 -> 198, shard read-replica policy: `shards.reads_from_replica` + `max_replica_lag_seconds`
+INFO  [alembic.runtime.migration] 198: shard replica policy added; every shard reads from its writer
+INFO  [alembic.runtime.migration] Running upgrade 198 -> 199, seed ai_builder.configure_portal + the shell-page variant
+INFO  [alembic.runtime.migration] Running upgrade 199 -> 200, data_grids.freeze_first_column + show_totals_row, and re-seed the builder
+INFO  [alembic.runtime.migration] Running upgrade 200 -> 201, teach configure_portal the portal's new Back control
+INFO  [alembic.runtime.migration] Running upgrade 201 -> 202, refresh widget row_height guidance for the exact-height presets
+INFO  [alembic.runtime.migration] Running upgrade 202 -> 203, rename the portal's show_back flag to show_breadcrumb
+[e2e-migrations] OK
+
+Running 33 tests using 1 worker
+······××F·××F··××F××F·××F××F·××F××F··············
+
+  1) [chromium] › journeys\data-grid-editing.spec.ts:214:3 › Journey: data-grid editing › discarding staged rows with typed data asks for confirmation 
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: /^Discard/ }) resolved to 2 elements:
+        1) <button type="button" title="Discard this unsaved row" class="p-1 rounded text-muted-foreground/40 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-destructive hover:bg-destructive/10 transition-all">…</button> aka getByRole('button', { name: 'Discard this unsaved row' })
+        2) <button class="text-muted-foreground hover:text-foreground transition-colors ml-auto">Discard </button> aka getByRole('button', { name: 'Discard', exact: true })
+
+    Call log:
+    [2m  - waiting for getByRole('button', { name: /^Discard/ })[22m
+
+
+      222 |       void d.accept()
+      223 |     })
+    > 224 |     await page.getByRole('button', { name: /^Discard/ }).click()
+          |                                                          ^
+      225 |     await expect(stagedBadge(page)).toHaveCount(0)
+      226 |     await expect(page.locator('tbody tr').filter({ hasText: 'Junk' })).toHaveCount(0)
+      227 |   })
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-editing.spec.ts:224:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-editing-bf80a--data-asks-for-confirmation-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-editing-bf80a--data-asks-for-confirmation-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: /^Discard/ }) resolved to 2 elements:
+        1) <button type="button" title="Discard this unsaved row" class="p-1 rounded text-muted-foreground/40 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-destructive hover:bg-destructive/10 transition-all">…</button> aka getByRole('button', { name: 'Discard this unsaved row' })
+        2) <button class="text-muted-foreground hover:text-foreground transition-colors ml-auto">Discard </button> aka getByRole('button', { name: 'Discard', exact: true })
+
+    Call log:
+    [2m  - waiting for getByRole('button', { name: /^Discard/ })[22m
+
+
+      222 |       void d.accept()
+      223 |     })
+    > 224 |     await page.getByRole('button', { name: /^Discard/ }).click()
+          |                                                          ^
+      225 |     await expect(stagedBadge(page)).toHaveCount(0)
+      226 |     await expect(page.locator('tbody tr').filter({ hasText: 'Junk' })).toHaveCount(0)
+      227 |   })
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-editing.spec.ts:224:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-editing-bf80a--data-asks-for-confirmation-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-editing-bf80a--data-asks-for-confirmation-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-editing-bf80a--data-asks-for-confirmation-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-data-grid-editing-bf80a--data-asks-for-confirmation-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: /^Discard/ }) resolved to 2 elements:
+        1) <button type="button" title="Discard this unsaved row" class="p-1 rounded text-muted-foreground/40 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-destructive hover:bg-destructive/10 transition-all">…</button> aka getByRole('button', { name: 'Discard this unsaved row' })
+        2) <button class="text-muted-foreground hover:text-foreground transition-colors ml-auto">Discard </button> aka getByRole('button', { name: 'Discard', exact: true })
+
+    Call log:
+    [2m  - waiting for getByRole('button', { name: /^Discard/ })[22m
+
+
+      222 |       void d.accept()
+      223 |     })
+    > 224 |     await page.getByRole('button', { name: /^Discard/ }).click()
+          |                                                          ^
+      225 |     await expect(stagedBadge(page)).toHaveCount(0)
+      226 |     await expect(page.locator('tbody tr').filter({ hasText: 'Junk' })).toHaveCount(0)
+      227 |   })
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-editing.spec.ts:224:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-editing-bf80a--data-asks-for-confirmation-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-editing-bf80a--data-asks-for-confirmation-chromium-retry2\error-context.md
+
+  2) [chromium] › journeys\data-grid-editing.spec.ts:249:3 › Journey: data-grid editing › duplicate stages an unsaved copy directly under the source row 
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: /^Discard/ }) resolved to 2 elements:
+        1) <button type="button" title="Discard this unsaved row" class="p-1 rounded text-muted-foreground/40 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-destructive hover:bg-destructive/10 transition-all">…</button> aka getByRole('button', { name: 'Discard this unsaved row' })
+        2) <button class="text-muted-foreground hover:text-foreground transition-colors ml-auto">Discard </button> aka getByRole('button', { name: 'Discard', exact: true })
+
+    Call log:
+    [2m  - waiting for getByRole('button', { name: /^Discard/ })[22m
+
+
+      262 |     // Clean up: discard the copy via the bar (copied data → confirm fires).
+      263 |     page.once('dialog', (d) => void d.accept())
+    > 264 |     await page.getByRole('button', { name: /^Discard/ }).click()
+          |                                                          ^
+      265 |     await expect(stagedBadge(page)).toHaveCount(0)
+      266 |   })
+      267 |
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-editing.spec.ts:264:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-editing-db3cb-rectly-under-the-source-row-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-editing-db3cb-rectly-under-the-source-row-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: /^Discard/ }) resolved to 2 elements:
+        1) <button type="button" title="Discard this unsaved row" class="p-1 rounded text-muted-foreground/40 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-destructive hover:bg-destructive/10 transition-all">…</button> aka getByRole('button', { name: 'Discard this unsaved row' })
+        2) <button class="text-muted-foreground hover:text-foreground transition-colors ml-auto">Discard </button> aka getByRole('button', { name: 'Discard', exact: true })
+
+    Call log:
+    [2m  - waiting for getByRole('button', { name: /^Discard/ })[22m
+
+
+      262 |     // Clean up: discard the copy via the bar (copied data → confirm fires).
+      263 |     page.once('dialog', (d) => void d.accept())
+    > 264 |     await page.getByRole('button', { name: /^Discard/ }).click()
+          |                                                          ^
+      265 |     await expect(stagedBadge(page)).toHaveCount(0)
+      266 |   })
+      267 |
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-editing.spec.ts:264:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-editing-db3cb-rectly-under-the-source-row-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-editing-db3cb-rectly-under-the-source-row-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-editing-db3cb-rectly-under-the-source-row-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-data-grid-editing-db3cb-rectly-under-the-source-row-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: locator.click: Error: strict mode violation: getByRole('button', { name: /^Discard/ }) resolved to 2 elements:
+        1) <button type="button" title="Discard this unsaved row" class="p-1 rounded text-muted-foreground/40 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-destructive hover:bg-destructive/10 transition-all">…</button> aka getByRole('button', { name: 'Discard this unsaved row' })
+        2) <button class="text-muted-foreground hover:text-foreground transition-colors ml-auto">Discard </button> aka getByRole('button', { name: 'Discard', exact: true })
+
+    Call log:
+    [2m  - waiting for getByRole('button', { name: /^Discard/ })[22m
+
+
+      262 |     // Clean up: discard the copy via the bar (copied data → confirm fires).
+      263 |     page.once('dialog', (d) => void d.accept())
+    > 264 |     await page.getByRole('button', { name: /^Discard/ }).click()
+          |                                                          ^
+      265 |     await expect(stagedBadge(page)).toHaveCount(0)
+      266 |   })
+      267 |
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-editing.spec.ts:264:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-editing-db3cb-rectly-under-the-source-row-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-editing-db3cb-rectly-under-the-source-row-chromium-retry2\error-context.md
+
+  3) [chromium] › journeys\data-grid-paste.spec.ts:123:3 › Journey: data-grid paste & block edits › Ctrl+C on a range copies TSV a spreadsheet can read back as a grid 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 1[39m
+
+    [32m- R1	1[39m
+    [31m+ R1	1[7m    [27m[39m
+    [2m  R2	2[22m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      132 |     // Tab between columns, newline between rows — the format Excel and Sheets
+      133 |     // both paste back as a rectangle rather than as one blob.
+    > 134 |     await expect.poll(() => readClipboard(page)).toBe('R1\t1\nR2\t2')
+          |                                                  ^
+      135 |   })
+      136 |
+      137 |   test('Ctrl+V writes a TSV block anchored at the selected cell', async ({ page }) => {
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:134:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 1[39m
+
+    [32m- R1	1[39m
+    [31m+ R1	1[7m    [27m[39m
+    [2m  R2	2[22m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      132 |     // Tab between columns, newline between rows — the format Excel and Sheets
+      133 |     // both paste back as a rectangle rather than as one blob.
+    > 134 |     await expect.poll(() => readClipboard(page)).toBe('R1\t1\nR2\t2')
+          |                                                  ^
+      135 |   })
+      136 |
+      137 |   test('Ctrl+V writes a TSV block anchored at the selected cell', async ({ page }) => {
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:134:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 1[39m
+
+    [32m- R1	1[39m
+    [31m+ R1	1[7m    [27m[39m
+    [2m  R2	2[22m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      132 |     // Tab between columns, newline between rows — the format Excel and Sheets
+      133 |     // both paste back as a rectangle rather than as one blob.
+    > 134 |     await expect.poll(() => readClipboard(page)).toBe('R1\t1\nR2\t2')
+          |                                                  ^
+      135 |   })
+      136 |
+      137 |   test('Ctrl+V writes a TSV block anchored at the selected cell', async ({ page }) => {
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:134:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium-retry2\error-context.md
+
+  4) [chromium] › journeys\data-grid-paste.spec.ts:137:3 › Journey: data-grid paste & block edits › Ctrl+V writes a TSV block anchored at the selected cell 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Pasted 4 cells')
+    Expected: visible
+    Error: strict mode violation: getByText('Pasted 4 cells') resolved to 2 elements:
+        1) <div class="text-sm font-medium">Pasted 4 cells</div> aka getByText('Pasted 4 cells', { exact: true })
+        2) <span role="status" aria-live="assertive">Notification Pasted 4 cells</span> aka getByText('Notification Pasted 4 cells')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Pasted 4 cells')[22m
+
+
+      150 |     // Batch mode: four cells pending across two rows, nothing written yet.
+      151 |     await expect(page.locator('text=4 unsaved changes across 2 rows')).toBeVisible()
+    > 152 |     await expect(page.getByText('Pasted 4 cells')).toBeVisible()
+          |                                                    ^
+      153 |
+      154 |     await page.getByRole('button', { name: /^Discard/ }).click()
+      155 |     await expect(cellAt(page, 0, title)).toContainText('R1')
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:152:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Pasted 4 cells')
+    Expected: visible
+    Error: strict mode violation: getByText('Pasted 4 cells') resolved to 2 elements:
+        1) <div class="text-sm font-medium">Pasted 4 cells</div> aka getByText('Pasted 4 cells', { exact: true })
+        2) <span role="status" aria-live="assertive">Notification Pasted 4 cells</span> aka getByText('Notification Pasted 4 cells')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Pasted 4 cells')[22m
+
+
+      150 |     // Batch mode: four cells pending across two rows, nothing written yet.
+      151 |     await expect(page.locator('text=4 unsaved changes across 2 rows')).toBeVisible()
+    > 152 |     await expect(page.getByText('Pasted 4 cells')).toBeVisible()
+          |                                                    ^
+      153 |
+      154 |     await page.getByRole('button', { name: /^Discard/ }).click()
+      155 |     await expect(cellAt(page, 0, title)).toContainText('R1')
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:152:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Pasted 4 cells')
+    Expected: visible
+    Error: strict mode violation: getByText('Pasted 4 cells') resolved to 2 elements:
+        1) <div class="text-sm font-medium">Pasted 4 cells</div> aka getByText('Pasted 4 cells', { exact: true })
+        2) <span role="status" aria-live="assertive">Notification Pasted 4 cells</span> aka getByText('Notification Pasted 4 cells')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Pasted 4 cells')[22m
+
+
+      150 |     // Batch mode: four cells pending across two rows, nothing written yet.
+      151 |     await expect(page.locator('text=4 unsaved changes across 2 rows')).toBeVisible()
+    > 152 |     await expect(page.getByText('Pasted 4 cells')).toBeVisible()
+          |                                                    ^
+      153 |
+      154 |     await page.getByRole('button', { name: /^Discard/ }).click()
+      155 |     await expect(cellAt(page, 0, title)).toContainText('R1')
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:152:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium-retry2\error-context.md
+
+  5) [chromium] › journeys\data-grid-paste.spec.ts:175:3 › Journey: data-grid paste & block edits › paste skips read-only columns and values the column cannot hold 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText(/2 cells skipped/)
+    Expected: visible
+    Error: strict mode violation: getByText(/2 cells skipped/) resolved to 2 elements:
+        1) <div class="mt-0.5 text-xs text-muted-foreground">2 cells skipped — read-only column, or a value th…</div> aka getByText('2 cells skipped — read-only column, or a value that column can\'t hold.', { exact: true })
+        2) <span role="status" aria-live="assertive">Notification Nothing to pasted2 cells skipped — r…</span> aka getByText('Notification Nothing to')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText(/2 cells skipped/)[22m
+
+
+      186 |
+      187 |     await expect(page.getByText('Nothing to paste')).toBeVisible()
+    > 188 |     await expect(page.getByText(/2 cells skipped/)).toBeVisible()
+          |                                                     ^
+      189 |     await expect(cellAt(page, 0, qty)).toContainText('1')
+      190 |     await expect(cellAt(page, 0, notes)).toContainText('n1')
+      191 |     // Nothing was written, so the grid stays clean.
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:188:53
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-cd20c-lues-the-column-cannot-hold-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-cd20c-lues-the-column-cannot-hold-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText(/2 cells skipped/)
+    Expected: visible
+    Error: strict mode violation: getByText(/2 cells skipped/) resolved to 2 elements:
+        1) <div class="mt-0.5 text-xs text-muted-foreground">2 cells skipped — read-only column, or a value th…</div> aka getByText('2 cells skipped — read-only column, or a value that column can\'t hold.', { exact: true })
+        2) <span role="status" aria-live="assertive">Notification Nothing to pasted2 cells skipped — r…</span> aka getByText('Notification Nothing to')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText(/2 cells skipped/)[22m
+
+
+      186 |
+      187 |     await expect(page.getByText('Nothing to paste')).toBeVisible()
+    > 188 |     await expect(page.getByText(/2 cells skipped/)).toBeVisible()
+          |                                                     ^
+      189 |     await expect(cellAt(page, 0, qty)).toContainText('1')
+      190 |     await expect(cellAt(page, 0, notes)).toContainText('n1')
+      191 |     // Nothing was written, so the grid stays clean.
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:188:53
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-cd20c-lues-the-column-cannot-hold-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-cd20c-lues-the-column-cannot-hold-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-cd20c-lues-the-column-cannot-hold-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-data-grid-paste-J-cd20c-lues-the-column-cannot-hold-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Nothing to paste')
+    Expected: visible
+    Error: strict mode violation: getByText('Nothing to paste') resolved to 2 elements:
+        1) <div class="text-sm font-medium">Nothing to pasted</div> aka getByText('Nothing to pasted', { exact: true })
+        2) <span role="status" aria-live="assertive">Notification Nothing to pasted2 cells skipped — r…</span> aka getByText('Notification Nothing to')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Nothing to paste')[22m
+
+
+      185 |     await page.keyboard.press('Control+v')
+      186 |
+    > 187 |     await expect(page.getByText('Nothing to paste')).toBeVisible()
+          |                                                      ^
+      188 |     await expect(page.getByText(/2 cells skipped/)).toBeVisible()
+      189 |     await expect(cellAt(page, 0, qty)).toContainText('1')
+      190 |     await expect(cellAt(page, 0, notes)).toContainText('n1')
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:187:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-cd20c-lues-the-column-cannot-hold-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-cd20c-lues-the-column-cannot-hold-chromium-retry2\error-context.md
+
+  6) [chromium] › journeys\data-grid-paste.spec.ts:195:3 › Journey: data-grid paste & block edits › Ctrl+D fills the selected cell down the rest of the page 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Filled 3 cells')
+    Expected: visible
+    Error: strict mode violation: getByText('Filled 3 cells') resolved to 2 elements:
+        1) <div class="text-sm font-medium">Filled 3 cells</div> aka getByText('Filled 3 cells', { exact: true })
+        2) <span role="status" aria-live="assertive">Notification Filled 3 cells</span> aka getByText('Notification Filled 3 cells')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Filled 3 cells')[22m
+
+
+      200 |     await page.keyboard.press('Control+d')
+      201 |
+    > 202 |     await expect(page.getByText('Filled 3 cells')).toBeVisible()
+          |                                                    ^
+      203 |     for (const row of [1, 2, 3]) await expect(cellAt(page, row, title)).toContainText('R1')
+      204 |
+      205 |     await page.getByRole('button', { name: /^Discard/ }).click()
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:202:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Filled 3 cells')
+    Expected: visible
+    Error: strict mode violation: getByText('Filled 3 cells') resolved to 2 elements:
+        1) <div class="text-sm font-medium">Filled 3 cells</div> aka getByText('Filled 3 cells', { exact: true })
+        2) <span role="status" aria-live="assertive">Notification Filled 3 cells</span> aka getByText('Notification Filled 3 cells')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Filled 3 cells')[22m
+
+
+      200 |     await page.keyboard.press('Control+d')
+      201 |
+    > 202 |     await expect(page.getByText('Filled 3 cells')).toBeVisible()
+          |                                                    ^
+      203 |     for (const row of [1, 2, 3]) await expect(cellAt(page, row, title)).toContainText('R1')
+      204 |
+      205 |     await page.getByRole('button', { name: /^Discard/ }).click()
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:202:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Filled 3 cells')
+    Expected: visible
+    Error: strict mode violation: getByText('Filled 3 cells') resolved to 2 elements:
+        1) <div class="text-sm font-medium">Filled 3 cells</div> aka getByText('Filled 3 cells', { exact: true })
+        2) <span role="status" aria-live="assertive">Notification Filled 3 cells</span> aka getByText('Notification Filled 3 cells')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Filled 3 cells')[22m
+
+
+      200 |     await page.keyboard.press('Control+d')
+      201 |
+    > 202 |     await expect(page.getByText('Filled 3 cells')).toBeVisible()
+          |                                                    ^
+      203 |     for (const row of [1, 2, 3]) await expect(cellAt(page, row, title)).toContainText('R1')
+      204 |
+      205 |     await page.getByRole('button', { name: /^Discard/ }).click()
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:202:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium-retry2\error-context.md
+
+  7) [chromium] › journeys\form-staged-children.spec.ts:190:3 › Journey: form with staged child rows › child rows staged before the parent exists all save with the right FK 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Record saved')
+    Expected: visible
+    Error: strict mode violation: getByText('Record saved') resolved to 2 elements:
+        1) <div class="text-sm font-medium">Record saved</div> aka getByText('Record saved', { exact: true })
+        2) <span role="status" aria-live="assertive">Notification Record saved</span> aka getByText('Notification Record saved')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Record saved')[22m
+
+
+      205 |     // 'stay': the form switches into edit mode for the new record.
+      206 |     await expect(page.getByRole('button', { name: 'Update', exact: true })).toBeVisible({ timeout: 15_000 })
+    > 207 |     await expect(page.getByText('Record saved')).toBeVisible()
+          |                                                  ^
+      208 |     // Staged rows are gone — the grid is now scoped to the saved parent.
+      209 |     await expect(stagedBadge(page)).toHaveCount(0)
+      210 |     await expect(page.locator('tbody tr').filter({ hasText: 'Design' }).first()).toBeVisible()
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\form-staged-children.spec.ts:207:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-form-staged-child-e50c0--all-save-with-the-right-FK-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-form-staged-child-e50c0--all-save-with-the-right-FK-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Record saved')
+    Expected: visible
+    Error: strict mode violation: getByText('Record saved') resolved to 2 elements:
+        1) <div class="text-sm font-medium">Record saved</div> aka getByText('Record saved', { exact: true })
+        2) <span role="status" aria-live="assertive">Notification Record saved</span> aka getByText('Notification Record saved')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Record saved')[22m
+
+
+      205 |     // 'stay': the form switches into edit mode for the new record.
+      206 |     await expect(page.getByRole('button', { name: 'Update', exact: true })).toBeVisible({ timeout: 15_000 })
+    > 207 |     await expect(page.getByText('Record saved')).toBeVisible()
+          |                                                  ^
+      208 |     // Staged rows are gone — the grid is now scoped to the saved parent.
+      209 |     await expect(stagedBadge(page)).toHaveCount(0)
+      210 |     await expect(page.locator('tbody tr').filter({ hasText: 'Design' }).first()).toBeVisible()
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\form-staged-children.spec.ts:207:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-form-staged-child-e50c0--all-save-with-the-right-FK-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-form-staged-child-e50c0--all-save-with-the-right-FK-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-form-staged-child-e50c0--all-save-with-the-right-FK-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-form-staged-child-e50c0--all-save-with-the-right-FK-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Record saved')
+    Expected: visible
+    Error: strict mode violation: getByText('Record saved') resolved to 2 elements:
+        1) <div class="text-sm font-medium">Record saved</div> aka getByText('Record saved', { exact: true })
+        2) <span role="status" aria-live="assertive">Notification Record saved</span> aka getByText('Notification Record saved')
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByText('Record saved')[22m
+
+
+      205 |     // 'stay': the form switches into edit mode for the new record.
+      206 |     await expect(page.getByRole('button', { name: 'Update', exact: true })).toBeVisible({ timeout: 15_000 })
+    > 207 |     await expect(page.getByText('Record saved')).toBeVisible()
+          |                                                  ^
+      208 |     // Staged rows are gone — the grid is now scoped to the saved parent.
+      209 |     await expect(stagedBadge(page)).toHaveCount(0)
+      210 |     await expect(page.locator('tbody tr').filter({ hasText: 'Design' }).first()).toBeVisible()
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\form-staged-children.spec.ts:207:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-form-staged-child-e50c0--all-save-with-the-right-FK-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-form-staged-child-e50c0--all-save-with-the-right-FK-chromium-retry2\error-context.md
+
+  8) [chromium] › journeys\form-staged-children.spec.ts:217:3 › Journey: form with staged child rows › a child that the server rejects keeps the parent, stages the bad row back, and retries alone 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Related rows not saved')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 15000ms[22m
+    [2m  - waiting for getByText('Related rows not saved')[22m
+
+
+      233 |     // The parent is committed and NOT rolled back; only the conflicting row
+      234 |     // comes back, and the user is told exactly how many.
+    > 235 |     await expect(page.getByText('Related rows not saved')).toBeVisible({ timeout: 15_000 })
+          |                                                            ^
+      236 |     await expect(page.getByText(/1 of 2 related rows could not be saved/)).toBeVisible()
+      237 |     await expect(page.getByText('1 row not saved')).toBeVisible()
+      238 |     await expect(page.getByRole('button', { name: 'Update', exact: true })).toBeVisible()
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\form-staged-children.spec.ts:235:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Related rows not saved')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 15000ms[22m
+    [2m  - waiting for getByText('Related rows not saved')[22m
+
+
+      233 |     // The parent is committed and NOT rolled back; only the conflicting row
+      234 |     // comes back, and the user is told exactly how many.
+    > 235 |     await expect(page.getByText('Related rows not saved')).toBeVisible({ timeout: 15_000 })
+          |                                                            ^
+      236 |     await expect(page.getByText(/1 of 2 related rows could not be saved/)).toBeVisible()
+      237 |     await expect(page.getByText('1 row not saved')).toBeVisible()
+      238 |     await expect(page.getByRole('button', { name: 'Update', exact: true })).toBeVisible()
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\form-staged-children.spec.ts:235:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByText('Related rows not saved')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 15000ms[22m
+    [2m  - waiting for getByText('Related rows not saved')[22m
+
+
+      233 |     // The parent is committed and NOT rolled back; only the conflicting row
+      234 |     // comes back, and the user is told exactly how many.
+    > 235 |     await expect(page.getByText('Related rows not saved')).toBeVisible({ timeout: 15_000 })
+          |                                                            ^
+      236 |     await expect(page.getByText(/1 of 2 related rows could not be saved/)).toBeVisible()
+      237 |     await expect(page.getByText('1 row not saved')).toBeVisible()
+      238 |     await expect(page.getByRole('button', { name: 'Update', exact: true })).toBeVisible()
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\form-staged-children.spec.ts:235:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium-retry2\error-context.md
+
+  8 failed
+    [chromium] › journeys\data-grid-editing.spec.ts:214:3 › Journey: data-grid editing › discarding staged rows with typed data asks for confirmation 
+    [chromium] › journeys\data-grid-editing.spec.ts:249:3 › Journey: data-grid editing › duplicate stages an unsaved copy directly under the source row 
+    [chromium] › journeys\data-grid-paste.spec.ts:123:3 › Journey: data-grid paste & block edits › Ctrl+C on a range copies TSV a spreadsheet can read back as a grid 
+    [chromium] › journeys\data-grid-paste.spec.ts:137:3 › Journey: data-grid paste & block edits › Ctrl+V writes a TSV block anchored at the selected cell 
+    [chromium] › journeys\data-grid-paste.spec.ts:175:3 › Journey: data-grid paste & block edits › paste skips read-only columns and values the column cannot hold 
+    [chromium] › journeys\data-grid-paste.spec.ts:195:3 › Journey: data-grid paste & block edits › Ctrl+D fills the selected cell down the rest of the page 
+    [chromium] › journeys\form-staged-children.spec.ts:190:3 › Journey: form with staged child rows › child rows staged before the parent exists all save with the right FK 
+    [chromium] › journeys\form-staged-children.spec.ts:217:3 › Journey: form with staged child rows › a child that the server rejects keeps the parent, stages the bad row back, and retries alone 
+  25 passed (4.6m)
+[e2e] FAILED (exit 1)
+
+� ?�? phase summary �?�?
+  e2e-migrations     exit 0
+  e2e                exit 1

@@ -1,0 +1,175 @@
+name: Deploy to Prod
+
+# Runs whenever a prod-* tag is pushed (created) — these tags are cut from the
+# main line to promote a UAT-approved build into production. The prefix keeps
+# this workflow separate from deploy-qa.yml (qa-*) and deploy-uat.yml (uat-*),
+# so one tag triggers exactly one environment.
+on:
+  push:
+    tags:
+      - "prod-*"
+
+# Cancel an in-flight prod deploy when a newer tag is pushed — avoids two builds
+# racing to deploy the same Container App.
+concurrency:
+  group: deploy-prod-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  BACKEND_APP: kbase-prod-backend
+  FRONTEND_APP: kbase-prod-frontend
+  RUNTIME_APP: kbase-prod-runtime
+
+jobs:
+  # ── Guard: the tagged commit must be on main ───────────────────────────────
+  # GitHub cannot restrict a tag-push trigger to a branch, so we verify here that
+  # the tagged commit is reachable from main and fail the deploy otherwise.
+  verify-mainline:
+    name: Verify tag is on main
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # need full history to test ancestry
+
+      - name: Ensure tagged commit is on main
+        run: |
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          if git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "Tagged commit $GITHUB_SHA is on main — proceeding."
+          else
+            echo "::error::Tag ${{ github.ref_name }} points at $GITHUB_SHA, which is not on main. Refusing to deploy."
+            exit 1
+          fi
+
+  # ── Build & deploy backend ─────────────────────────────────────────────────
+  deploy-backend:
+    name: Backend → Prod
+    runs-on: ubuntu-latest
+    needs: verify-mainline
+    environment: prod
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to ACR
+        run: az acr login --name ${{ vars.ACR_NAME }}
+
+      - name: Build & push backend image
+        run: |
+          IMAGE="${{ vars.ACR_NAME }}.azurecr.io/pike-backend:${{ github.sha }}"
+          docker build -t "$IMAGE" ./backend
+          docker push "$IMAGE"
+
+      - name: Deploy new backend revision
+        # The app is provisioned once via infra/main.bicep (CAE, Postgres, secrets,
+        # env vars). CI only rolls the image to a new revision on each tag.
+        run: |
+          # ENVIRONMENT_NAME names this install (top-bar badge, promotions). Set on
+          # every deploy because Bicep only provisions once; idempotent.
+          az containerapp update \
+            --name "$BACKEND_APP" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --image "${{ vars.ACR_NAME }}.azurecr.io/pike-backend:${{ github.sha }}" \
+            --set-env-vars "ENVIRONMENT_NAME=Prod"
+
+  # ── Build & deploy frontend ────────────────────────────────────────────────
+  deploy-frontend:
+    name: Frontend → Prod
+    runs-on: ubuntu-latest
+    needs: deploy-backend # wait so backend is live before frontend bakes in its URL
+    environment: prod
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          enable-AzPSSession: true
+
+      - name: Login to ACR
+        run: az acr login --name ${{ vars.ACR_NAME }}
+
+      - name: Build & push frontend image
+        run: |
+          IMAGE="${{ vars.ACR_NAME }}.azurecr.io/pike-frontend:${{ github.sha }}"
+          docker build \
+            --build-arg "VITE_API_BASE_URL=${{ vars.BACKEND_URL }}/api/v1" \
+            -t "$IMAGE" \
+            ./frontend
+          docker push "$IMAGE"
+
+      - name: Deploy new frontend revision
+        # Provisioned once via infra/main.bicep; CI only rolls the image here.
+        run: |
+          az containerapp update \
+            --name "$FRONTEND_APP" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --image "${{ vars.ACR_NAME }}.azurecr.io/pike-frontend:${{ github.sha }}"
+
+  # ── Build & deploy workflow runtime ────────────────────────────────────────
+  deploy-runtime:
+    name: Runtime → Prod
+    runs-on: ubuntu-latest
+    # verify-mainline is inherited transitively via deploy-backend.
+    needs: deploy-backend # runtime is a client of the backend API — roll backend first
+    environment: prod
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to ACR
+        run: az acr login --name ${{ vars.ACR_NAME }}
+
+      - name: Build & push runtime image
+        # Repo-root build context: runtime/Dockerfile COPYs backend/pyproject.toml,
+        # backend/app/runtime_package/main.py and backend/app/services/tool_executor.py. Rebuilding on
+        # every deploy keeps the runtime's dependency set in lockstep with the
+        # backend's. :latest is pushed too because infra provisioning defaults to
+        # it (infra/modules/runtimeContainerApp.bicep imageTag = 'latest').
+        run: |
+          IMAGE="${{ vars.ACR_NAME }}.azurecr.io/pike-runtime:${{ github.sha }}"
+          LATEST="${{ vars.ACR_NAME }}.azurecr.io/pike-runtime:latest"
+          docker build -f runtime/Dockerfile -t "$IMAGE" -t "$LATEST" .
+          docker push "$IMAGE"
+          docker push "$LATEST"
+
+      - name: Deploy new runtime revision (if provisioned)
+        # The runtime Container App is optional (deployRuntime=false by default in
+        # infra/main.bicep) and may not exist in this environment. The image is
+        # pushed regardless; only roll a revision when the app exists.
+        run: |
+          if az containerapp show --name "$RUNTIME_APP" --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" -o none 2>/dev/null; then
+            az containerapp update \
+              --name "$RUNTIME_APP" \
+              --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+              --image "${{ vars.ACR_NAME }}.azurecr.io/pike-runtime:${{ github.sha }}"
+          else
+            echo "Container App $RUNTIME_APP not found — skipping revision roll (deployRuntime not enabled here). Image was still pushed to ACR."
+          fi

@@ -1,0 +1,7 @@
+name: helpdesk
+max_warnings: 6
+expect_tables: [Tickets]
+prompt: |
+  An internal IT helpdesk. Staff raise tickets with a category and a priority,
+  someone picks them up, and they move from new to in progress to resolved.
+  I want a form people outside the team can submit on, and a queue for us.

@@ -1,0 +1,8 @@
+name: inventory
+max_warnings: 6
+expect_tables: [Products, Suppliers]
+prompt: |
+  Build a stock system for a warehouse. Products with a SKU, quantity on hand
+  and reorder level, and the supplier each one comes from. I want to spot what
+  needs reordering without hunting for it, and get an alert when something
+  drops below its reorder level.

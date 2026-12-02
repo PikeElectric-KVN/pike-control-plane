@@ -1,0 +1,681 @@
+/* ── Fonts ────────────────────────────────────────────────────────────────
+   Self-hosted from /public/fonts rather than fetched from Google Fonts, for
+   two reasons:
+     1. Published apps must work offline — a CDN <link> leaves the whole app in
+        a fallback face (Segoe UI on Windows) whenever the network is gone.
+     2. AI-built custom pages render in a NULL-ORIGIN sandboxed iframe, which
+        cannot inherit the parent document's fonts. `CustomPageFrame` re-declares
+        these same faces against absolute /fonts/* URLs so generated pages match
+        the app. See `customPageBaseCss.ts`.
+   Variable fonts (one file spans weights 300–700), latin + latin-ext subsets,
+   matching what the old Google Fonts request pulled. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ── Light theme (default) ──────────────────────────────────────────────── */
+  /* Light elevation hierarchy (lightness, %):
+       background(97) < surface(93) < card/surface-raised(100)
+     `surface` stays BELOW `card` so widget header bars (bg-surface) read as a
+     recessed strip on the card body — the same contract the dark themes use.
+     The body sits just under card white rather than the old mid-grey 91%;
+     separation now comes from `--border` + the `--shadow-*` scale, not fill. */
+  :root, html.light {
+    --background: 220 20% 97%;
+    --foreground: 222 47% 11%;
+    --surface: 220 16% 93%;
+    --surface-raised: 0 0% 100%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 212 78% 43%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 94%;
+    --secondary-foreground: 222 47% 15%;
+    --muted: 210 40% 94%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 212 78% 43%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 45%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 42%;
+    --info-foreground: 0 0% 100%;
+    --border: 214 20% 87%;
+    --input: 214 20% 84%;
+    --ring: 212 78% 43%;
+    --radius: 0.75rem;
+    --sidebar: 0 0% 100%;
+    --sidebar-foreground: 222 47% 25%;
+    --sidebar-border: 214 20% 87%;
+    --sidebar-accent: 212 78% 43%;
+
+    /* ── Elevation ─────────────────────────────────────────────────────────
+       Light-theme defaults. Every light theme inherits these (none override);
+       the dark themes re-declare them below with near-black, higher alpha.
+       Tinted toward the app's blue-grey rather than pure black so shadows sit
+       in the palette instead of muddying it. */
+    --shadow-sm: 0 1px 2px 0 hsl(220 40% 20% / 0.06);
+    --shadow-md: 0 2px 4px -1px hsl(220 40% 20% / 0.07), 0 4px 12px -2px hsl(220 40% 20% / 0.08);
+    --shadow-lg: 0 8px 24px -4px hsl(220 40% 20% / 0.12), 0 2px 6px -2px hsl(220 40% 20% / 0.08);
+
+    /* ── Motion ────────────────────────────────────────────────────────────
+       Theme-independent, declared once on :root — no theme overrides them. */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+  }
+
+  /* ── Dark theme (shadcn-zinc-style: low-saturation neutral grays) ──────────
+     Elevation hierarchy (lightness, %):
+        sidebar(4) < background(6) < surface(10) < card(15) < popover(18)
+        < muted(17) < secondary/surface-raised(22) < input(32)
+     `surface` sits *below* `card` so widget header bars (bg-surface) read
+     as a recessed strip on top of the card body (bg-card) — matches the
+     light theme pattern where surface(87%) is darker than card(100%). */
+  html.dark {
+    --background: 240 6% 6%;
+    --foreground: 0 0% 98%;
+    --surface: 240 5% 10%;
+    --surface-raised: 240 5% 22%;
+    --card: 240 5% 15%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 5% 18%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 212 85% 60%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 22%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 240 5% 17%;
+    --muted-foreground: 240 5% 64%;
+    --accent: 212 85% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --success: 142 65% 45%;
+    --success-foreground: 0 0% 98%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 98%;
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 98%;
+    --border: 240 5% 26%;
+    --input: 240 5% 32%;
+    --ring: 212 85% 60%;
+    --radius: 0.75rem;
+    --sidebar: 240 6% 4%;
+    --sidebar-foreground: 0 0% 90%;
+    --sidebar-border: 240 5% 20%;
+    --sidebar-accent: 212 85% 60%;
+  }
+
+  /* ── Lavender theme (light purple) ──────────────────────────────────────── */
+  .lavender {
+    --background: 250 40% 96%;
+    --foreground: 250 30% 15%;
+    --surface: 250 35% 92%;
+    --surface-raised: 0 0% 100%;
+    --card: 0 0% 100%;
+    --card-foreground: 250 30% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 250 30% 15%;
+    --primary: 265 80% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 250 30% 88%;
+    --secondary-foreground: 250 30% 20%;
+    --muted: 250 30% 90%;
+    --muted-foreground: 250 20% 45%;
+    --accent: 265 80% 55%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 45%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 42%;
+    --info-foreground: 0 0% 100%;
+    --border: 250 22% 88%;
+    --input: 250 22% 85%;
+    --ring: 265 80% 55%;
+    --radius: 0.75rem;
+    --sidebar: 250 40% 98%;
+    --sidebar-foreground: 250 30% 20%;
+    --sidebar-border: 250 22% 88%;
+    --sidebar-accent: 265 80% 55%;
+  }
+
+  /* ── Sky theme (light sky blue) ─────────────────────────────────────────── */
+  .sky {
+    --background: 200 50% 96%;
+    --foreground: 210 35% 12%;
+    --surface: 200 40% 92%;
+    --surface-raised: 0 0% 100%;
+    --card: 0 0% 100%;
+    --card-foreground: 210 35% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 35% 12%;
+    --primary: 200 85% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 200 35% 87%;
+    --secondary-foreground: 210 35% 18%;
+    --muted: 200 35% 90%;
+    --muted-foreground: 210 20% 45%;
+    --accent: 200 85% 42%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 45%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 42%;
+    --info-foreground: 0 0% 100%;
+    --border: 200 26% 88%;
+    --input: 200 26% 85%;
+    --ring: 200 85% 42%;
+    --radius: 0.75rem;
+    --sidebar: 200 50% 98%;
+    --sidebar-foreground: 210 35% 18%;
+    --sidebar-border: 200 26% 88%;
+    --sidebar-accent: 200 85% 42%;
+  }
+
+  /* ── Sage theme (light sage green) ──────────────────────────────────────── */
+  .sage {
+    --background: 140 30% 95%;
+    --foreground: 145 25% 12%;
+    --surface: 140 25% 91%;
+    --surface-raised: 0 0% 100%;
+    --card: 0 0% 100%;
+    --card-foreground: 145 25% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 145 25% 12%;
+    --primary: 145 55% 38%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 140 22% 87%;
+    --secondary-foreground: 145 25% 18%;
+    --muted: 140 22% 89%;
+    --muted-foreground: 145 15% 45%;
+    --accent: 145 55% 38%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 45%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 42%;
+    --info-foreground: 0 0% 100%;
+    --border: 140 18% 88%;
+    --input: 140 18% 85%;
+    --ring: 145 55% 38%;
+    --radius: 0.75rem;
+    --sidebar: 140 30% 98%;
+    --sidebar-foreground: 145 25% 18%;
+    --sidebar-border: 140 18% 88%;
+    --sidebar-accent: 145 55% 38%;
+  }
+
+  /* ── Blush theme (light rose pink) ──────────────────────────────────────── */
+  .blush {
+    --background: 350 40% 96%;
+    --foreground: 350 25% 12%;
+    --surface: 350 30% 92%;
+    --surface-raised: 0 0% 100%;
+    --card: 0 0% 100%;
+    --card-foreground: 350 25% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 350 25% 12%;
+    --primary: 345 75% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 350 25% 88%;
+    --secondary-foreground: 350 25% 18%;
+    --muted: 350 25% 90%;
+    --muted-foreground: 350 15% 45%;
+    --accent: 345 75% 52%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 45%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 42%;
+    --info-foreground: 0 0% 100%;
+    --border: 350 20% 88%;
+    --input: 350 20% 85%;
+    --ring: 345 75% 52%;
+    --radius: 0.75rem;
+    --sidebar: 350 40% 98%;
+    --sidebar-foreground: 350 25% 18%;
+    --sidebar-border: 350 20% 88%;
+    --sidebar-accent: 345 75% 52%;
+  }
+
+  /* ── Sand theme (light warm amber) ──────────────────────────────────────── */
+  .sand {
+    --background: 35 40% 95%;
+    --foreground: 30 25% 12%;
+    --surface: 35 30% 91%;
+    --surface-raised: 0 0% 100%;
+    --card: 0 0% 100%;
+    --card-foreground: 30 25% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 30 25% 12%;
+    --primary: 35 88% 46%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 35 25% 87%;
+    --secondary-foreground: 30 25% 18%;
+    --muted: 35 25% 89%;
+    --muted-foreground: 30 15% 45%;
+    --accent: 35 88% 46%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 45%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 42%;
+    --info-foreground: 0 0% 100%;
+    --border: 35 18% 88%;
+    --input: 35 18% 85%;
+    --ring: 35 88% 46%;
+    --radius: 0.75rem;
+    --sidebar: 35 40% 98%;
+    --sidebar-foreground: 30 25% 18%;
+    --sidebar-border: 35 18% 88%;
+    --sidebar-accent: 35 88% 46%;
+  }
+
+  /* ── Midnight theme (deep indigo) ───────────────────────────────────────── */
+  .midnight {
+    --background: 240 30% 5%;
+    --foreground: 230 20% 90%;
+    --surface: 240 25% 10%;
+    --surface-raised: 240 20% 15%;
+    --card: 240 25% 12%;
+    --card-foreground: 230 20% 90%;
+    --popover: 240 25% 12%;
+    --popover-foreground: 230 20% 90%;
+    --primary: 265 90% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 20% 18%;
+    --secondary-foreground: 230 20% 85%;
+    --muted: 240 20% 15%;
+    --muted-foreground: 230 15% 55%;
+    --accent: 265 90% 65%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 100%;
+    --border: 240 20% 20%;
+    --input: 240 20% 32%;
+    --ring: 265 90% 65%;
+    --radius: 0.75rem;
+    --sidebar: 240 30% 4%;
+    --sidebar-foreground: 230 20% 85%;
+    --sidebar-border: 240 20% 16%;
+    --sidebar-accent: 265 90% 65%;
+  }
+
+  /* ── Ocean theme (deep navy + cyan) ─────────────────────────────────────── */
+  .ocean {
+    --background: 210 40% 6%;
+    --foreground: 200 30% 90%;
+    --surface: 210 35% 11%;
+    --surface-raised: 210 30% 17%;
+    --card: 210 35% 14%;
+    --card-foreground: 200 30% 90%;
+    --popover: 210 35% 14%;
+    --popover-foreground: 200 30% 90%;
+    --primary: 185 85% 50%;
+    --primary-foreground: 210 40% 6%;
+    --secondary: 210 30% 20%;
+    --secondary-foreground: 200 30% 85%;
+    --muted: 210 30% 16%;
+    --muted-foreground: 210 20% 55%;
+    --accent: 185 85% 50%;
+    --accent-foreground: 210 40% 6%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 100%;
+    --border: 210 30% 22%;
+    --input: 210 30% 32%;
+    --ring: 185 85% 50%;
+    --radius: 0.75rem;
+    --sidebar: 210 40% 5%;
+    --sidebar-foreground: 200 30% 85%;
+    --sidebar-border: 210 30% 17%;
+    --sidebar-accent: 185 85% 50%;
+  }
+
+  /* ── Forest theme (dark earth + emerald) ────────────────────────────────── */
+  .forest {
+    --background: 140 25% 5%;
+    --foreground: 120 15% 90%;
+    --surface: 140 20% 10%;
+    --surface-raised: 140 18% 16%;
+    --card: 140 20% 13%;
+    --card-foreground: 120 15% 90%;
+    --popover: 140 20% 13%;
+    --popover-foreground: 120 15% 90%;
+    --primary: 145 65% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 140 18% 19%;
+    --secondary-foreground: 120 15% 85%;
+    --muted: 140 18% 16%;
+    --muted-foreground: 140 10% 55%;
+    --accent: 145 65% 45%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 100%;
+    --border: 140 18% 21%;
+    --input: 140 18% 32%;
+    --ring: 145 65% 45%;
+    --radius: 0.75rem;
+    --sidebar: 140 25% 4%;
+    --sidebar-foreground: 120 15% 85%;
+    --sidebar-border: 140 18% 17%;
+    --sidebar-accent: 145 65% 45%;
+  }
+
+  /* ── Rose theme (dark warm + rose) ──────────────────────────────────────── */
+  .rose {
+    --background: 350 25% 6%;
+    --foreground: 340 20% 90%;
+    --surface: 350 20% 11%;
+    --surface-raised: 350 18% 17%;
+    --card: 350 20% 14%;
+    --card-foreground: 340 20% 90%;
+    --popover: 350 20% 14%;
+    --popover-foreground: 340 20% 90%;
+    --primary: 345 80% 62%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 350 18% 20%;
+    --secondary-foreground: 340 20% 85%;
+    --muted: 350 18% 17%;
+    --muted-foreground: 350 10% 56%;
+    --accent: 345 80% 62%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 100%;
+    --border: 350 18% 22%;
+    --input: 350 18% 32%;
+    --ring: 345 80% 62%;
+    --radius: 0.75rem;
+    --sidebar: 350 25% 5%;
+    --sidebar-foreground: 340 20% 85%;
+    --sidebar-border: 350 18% 18%;
+    --sidebar-accent: 345 80% 62%;
+  }
+
+  /* ── Amber theme (dark warm + gold) ─────────────────────────────────────── */
+  .amber {
+    --background: 30 30% 5%;
+    --foreground: 35 25% 90%;
+    --surface: 30 25% 10%;
+    --surface-raised: 30 22% 16%;
+    --card: 30 25% 13%;
+    --card-foreground: 35 25% 90%;
+    --popover: 30 25% 13%;
+    --popover-foreground: 35 25% 90%;
+    --primary: 38 95% 55%;
+    --primary-foreground: 30 30% 5%;
+    --secondary: 30 22% 19%;
+    --secondary-foreground: 35 25% 85%;
+    --muted: 30 22% 16%;
+    --muted-foreground: 30 15% 55%;
+    --accent: 38 95% 55%;
+    --accent-foreground: 30 30% 5%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 100%;
+    --border: 30 22% 21%;
+    --input: 30 22% 32%;
+    --ring: 38 95% 55%;
+    --radius: 0.75rem;
+    --sidebar: 30 30% 4%;
+    --sidebar-foreground: 35 25% 85%;
+    --sidebar-border: 30 22% 17%;
+    --sidebar-accent: 38 95% 55%;
+  }
+
+  /* Dark-theme elevation. On a dark canvas a tinted, low-alpha shadow is
+     invisible — these are near-black and much stronger so cards still lift.
+     Grouped like the `select { color-scheme }` rule below; same specificity as
+     the `:root` light defaults, so source order decides and these win. */
+  html.dark, .midnight, .ocean, .forest, .rose, .amber {
+    --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.4);
+    --shadow-md: 0 2px 4px -1px hsl(0 0% 0% / 0.4), 0 4px 12px -2px hsl(0 0% 0% / 0.45);
+    --shadow-lg: 0 8px 24px -4px hsl(0 0% 0% / 0.55), 0 2px 6px -2px hsl(0 0% 0% / 0.4);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  /* iOS standalone (home-screen) PWA: with apple-mobile-web-app-status-bar-style
+     = black-translucent, web content renders UNDER the status bar and home bar.
+     These helpers pad around the device safe areas. `env(safe-area-inset-*)`
+     resolves to 0 on every non-notched device and in the browser, so applying
+     them is harmless everywhere. */
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .pl-safe { padding-left: env(safe-area-inset-left); }
+  .pr-safe { padding-right: env(safe-area-inset-right); }
+  /* For a fixed-height bar (e.g. the portal header) the inset must ADD to the
+     bar height rather than eat into it — grow the box by the inset. */
+  .h-grow-safe-top { padding-top: env(safe-area-inset-top); box-sizing: content-box; }
+  /* Offset a bottom-pinned floating element (AI chat bubble) above the home bar. */
+  .bottom-safe { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  /* Native <select> dropdown popups follow `color-scheme`. Set it for EVERY
+     dark theme (not just `.dark`) so the option list renders dark instead of a
+     white box with invisible light text. Light themes keep the default. */
+  html.dark select, .midnight select, .ocean select, .forest select,
+  .rose select, .amber select {
+    color-scheme: dark;
+  }
+
+  #root {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full;
+    background-color: hsl(var(--muted-foreground) / 0.35);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.65);
+  }
+
+  ::-webkit-scrollbar-corner {
+    @apply bg-transparent;
+  }
+}
+
+/* ── React Flow theme overrides ──────────────────────────────────────────── */
+
+/* The theme palettes above are scoped to the <html> element (`html.light`,
+   `html.dark`) because React Flow puts its OWN `light`/`dark` class on the
+   canvas — with a bare `.light` selector that class re-declared every theme
+   token inside the Designer and workflow canvases, so they always rendered in
+   the default light palette (white) whatever theme was picked.
+
+   React Flow's own colours, from the active theme's tokens: */
+.react-flow {
+  --xy-background-color: hsl(var(--background));
+  --xy-edge-stroke: hsl(var(--muted-foreground));
+  --xy-edge-stroke-selected: hsl(var(--primary));
+  --xy-edge-label-background-color: hsl(var(--card));
+  --xy-edge-label-color: hsl(var(--foreground));
+  --xy-connectionline-stroke: hsl(var(--primary));
+  --xy-handle-background-color: hsl(var(--primary));
+  --xy-handle-border-color: hsl(var(--card));
+  --xy-minimap-background-color: hsl(var(--card));
+  --xy-controls-button-background-color: hsl(var(--card));
+  --xy-controls-button-background-color-hover: hsl(var(--secondary));
+  --xy-controls-button-color: hsl(var(--muted-foreground));
+  --xy-controls-button-color-hover: hsl(var(--foreground));
+  --xy-controls-button-border-color: hsl(var(--border));
+  --xy-attribution-background-color: transparent;
+  color: hsl(var(--foreground));
+}
+
+/* React Flow v12 injects --xy-node-background-color-default: #fff which bleeds
+   a white background under all custom nodes. Setting it to transparent lets our
+   own node backgrounds (set via inline styles + Tailwind) render correctly. */
+.react-flow__node {
+  background-color: transparent !important;
+}
+
+/* Edge selection highlight ring */
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: hsl(var(--destructive)) !important;
+  stroke-width: 2.5 !important;
+}
+
+/* MiniMap — SVG fill attributes don't resolve CSS variables, so we override
+   the container background and mask fill via CSS instead of props. */
+.react-flow__minimap {
+  background-color: hsl(var(--card)) !important;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.react-flow__minimap-mask {
+  fill: hsl(var(--background) / 0.75) !important;
+}
+
+.react-flow__minimap-node {
+  fill: hsl(var(--surface-raised));
+  stroke: none;
+}
+
+.react-flow__controls {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15) !important;
+}
+
+.react-flow__controls-button {
+  background: hsl(var(--card)) !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--muted-foreground)) !important;
+  fill: hsl(var(--muted-foreground)) !important;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.react-flow__controls-button:hover {
+  background: hsl(var(--secondary)) !important;
+  color: hsl(var(--foreground)) !important;
+  fill: hsl(var(--foreground)) !important;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor !important;
+  max-width: 14px;
+  max-height: 14px;
+}
+
+/* ── Utilities ───────────────────────────────────────────────────────────── */
+@layer utilities {
+  .truncate-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

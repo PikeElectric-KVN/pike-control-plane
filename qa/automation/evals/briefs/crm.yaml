@@ -1,0 +1,8 @@
+name: crm
+max_warnings: 6
+expect_tables: [Contacts, Companies, Deals]
+prompt: |
+  I run a small sales team. Build me a CRM: companies we sell to, the people
+  at each company, and the deals in progress with their value and stage.
+  I want to see the pipeline at a glance and open a company to see everything
+  about it in one place.

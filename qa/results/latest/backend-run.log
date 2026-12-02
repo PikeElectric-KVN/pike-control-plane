@@ -1,0 +1,298 @@
+....................................xx.......................x.......... [  4%]
+....................x.................x.......xxx....................... [  9%]
+...................xxxx................................................. [ 14%]
+..............x.....................x...xx...x.......................... [ 19%]
+...........................x...................x.F...................... [ 24%]
+.....................................................x.................. [ 29%]
+...............x.............................x.......................... [ 34%]
+.....x.................................................................. [ 38%]
+.......x.....................................x.......x.................. [ 43%]
+..............................................x......................... [ 48%]
+.........xx............................................................. [ 53%]
+................x.................x..................F.................. [ 58%]
+........................................................................ [ 63%]
+...xx..........................x........................................ [ 68%]
+xx...................................................................... [ 72%]
+...............................xx....................................... [ 77%]
+...x.............................................................s.FFF.. [ 82%]
+........................................................................ [ 87%]
+...............................F........................................ [ 92%]
+.......................................x...............x.x.............. [ 97%]
+........x.................................                               [100%]Running teardown with pytest sessionfinish...
+
+================================== FAILURES ===================================
+___________________ test_the_bytes_are_stored_and_fetchable ___________________
+
+admin = <backend.modules.conftest.Api object at 0x000001B4389D60F0>
+template = {'attachment_id': '66742f54-2129-4f62-9fd9-aa41a60014b9', 'created_at': '2026-10-02T15:55:15.983654', 'filename': 'invoice.docx', 'id': 'b4513e62-e299-43c1-baa2-9b8e7e77dabd', ...}
+fake_storage = <backend.conftest.FakeStorageBackend object at 0x000001B43A2E0B90>
+app = {'config': {}, 'created_at': '2026-10-02T15:55:15.817731', 'created_by': 'bc92902e-6643-4316-99d1-2906d987346c', 'current_version_id': None, ...}
+
+    async def test_the_bytes_are_stored_and_fetchable(admin: Api, template, fake_storage, app):
+        """The point of the strict persist: a template you cannot read back is a
+        workflow that fails at run time instead of at upload time."""
+        key = next(k for k in fake_storage.blobs if template["attachment_id"] in k)
+        stored, content_type = fake_storage.blobs[key]
+>       assert stored == docx_bytes()
+E       AssertionError: assert b'PK\x03\x04\...0\x00\x00\x00' == b'PK\x03\x04\...0\x00\x00\x00'
+E         
+E         At index 10 diff: b'\xe7' != b'\xe8'
+E         Use -v to get more diff
+
+qa\automation\backend\modules\test_document_templates.py:95: AssertionError
+---------------------------- Captured stdout setup ----------------------------
+{"code": "CONFLICT", "message": "User with email superadmin@test.com already exists", "status_code": 409, "path": "/api/v1/auth/register", "method": "POST", "event": "pike_exception_4xx", "level": "info", "timestamp": "2026-10-02T15:55:15.224002Z"}
+{"method": "POST", "path": "/api/v1/auth/register", "status_code": 409, "duration_ms": 66.22, "trace_id": "60d0823a-b6a8-4ba1-937a-b4fddef1b307", "event": "http_request_4xx", "level": "warning", "timestamp": "2026-10-02T15:55:15.224440Z"}
+{"method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 348.6, "trace_id": "460b65f4-506c-493c-b836-d98847824241", "event": "http_request", "level": "info", "timestamp": "2026-10-02T15:55:15.574271Z"}
+{"method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 54.99, "trace_id": "c1f7958b-e85a-4d55-9426-6803b0858ef8", "event": "http_request", "level": "info", "timestamp": "2026-10-02T15:55:15.637911Z"}
+{"schema": "org_org_ec3b18d442_730414", "event": "created_schema", "level": "info", "timestamp": "2026-10-02T15:55:15.729999Z"}
+{"method": "POST", "path": "/api/v1/orgs", "status_code": 201, "duration_ms": 90.19, "trace_id": "67e7c8c7-0ffd-4fa5-9d0a-ac4a3fab840c", "event": "http_request", "level": "info", "timestamp": "2026-10-02T15:55:15.737279Z"}
+{"method": "POST", "path": "/api/v1/orgs/730414ca-a23c-4672-a0c5-577a81898caa/apps", "status_code": 201, "duration_ms": 109.39, "trace_id": "50057882-de2e-494c-9b1a-f3b67d540206", "event": "http_request", "level": "info", "timestamp": "2026-10-02T15:55:15.864923Z"}
+{"app_id": "9abf7b2c-12c6-4272-9013-b74c639cd173", "filename": "invoice.docx", "event": "template_text_extract_failed", "level": "warning", "timestamp": "2026-10-02T15:55:15.982830Z"}
+{"method": "POST", "path": "/api/v1/apps/9abf7b2c-12c6-4272-9013-b74c639cd173/document-templates", "status_code": 201, "duration_ms": 108.02, "trace_id": "533f1738-d6b2-42c0-aed9-387083c114f9", "event": "http_request", "level": "info", "timestamp": "2026-10-02T15:55:15.988893Z"}
+_______________________ test_list_orgs_returns_own_orgs _______________________
+
+admin = <backend.modules.conftest.Api object at 0x000001B4370921B0>
+org = {'app_creation_role': 'admin', 'created_at': '2026-10-02T16:04:46.788559', 'data_plane_status': 'active', 'db_schema': 'org_org_3376643151_4dfad7', ...}
+
+    async def test_list_orgs_returns_own_orgs(admin: Api, org):
+>       assert_contains(await admin.ok("GET", "/orgs"), org["id"], "org")
+
+qa\automation\backend\modules\test_orgs.py:65: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+payload = {'items': [{'app_creation_role': 'admin', 'created_at': '2026-10-02T15:47:49.750737', 'data_plane_status': 'active', '..._plane_status': 'active', 'db_schema': 'org_org_e4c5a16304_d22750', ...}, ...], 'limit': 50, 'offset': 0, 'total': 745}
+resource_id = '4dfad77a-d8c0-4df0-ad4e-06d2ce348b8c', what = 'org'
+
+    def assert_contains(payload: Any, resource_id: str, what: str = "resource") -> None:
+        """Assert a listing contains `resource_id`.
+    
+        Containment rather than equality: `pike_test` is shared, so any list
+        endpoint may legitimately return rows this test did not create.
+        """
+        found = ids_of(payload)
+>       assert resource_id in found, f"{what} {resource_id} missing from listing {found[:20]}"
+E       AssertionError: org 4dfad77a-d8c0-4df0-ad4e-06d2ce348b8c missing from listing ['0f429e54-a823-4206-85ab-8b50a7d2d355', '10ae8527-179b-4638-b310-7736f7bf357b', '38f34e9b-84cf-4448-876f-2d800f82a7d4', 'e9758313-6dde-47ac-83d1-149abb192a01', '9be0b0fd-bd3a-458d-a86d-8058b1b4d2b9', 'd22750ab-69c3-43ca-88ce-1c3604b57db9', '6736dc21-0221-4849-862a-332d122931a1', '268dd447-1360-42f1-9d3b-a572452ee666', '66399f44-8dbb-4b32-93c0-f3e31436b4fe', '0592a042-9205-48f8-a11c-feea05c3fcf4', '5bad9a68-65de-4149-8985-ba862812fef4', '9f889491-ac55-4f04-852f-8e666bc5cf1f', '7aef3616-ce42-49a4-84dd-b248b2c00d15', 'd5086289-d112-4272-803c-76a89dfe9d5d', '46f00f21-f128-4cd9-8c16-9a83a69f723e', 'f1e13a87-ae1f-49d4-9b60-4a15486c5905', '67481e65-233a-413f-8ead-1e839e964104', 'a2be432a-ebf0-4401-923c-7ee51531e2a1', '0469c474-8d7a-421c-9cea-fcc2795e55d0', '1ab6f14f-491a-4373-9fa2-9495865c9064']
+E       assert '4dfad77a-d8c0-4df0-ad4e-06d2ce348b8c' in ['0f429e54-a823-4206-85ab-8b50a7d2d355', '10ae8527-179b-4638-b310-7736f7bf357b', '38f34e9b-84cf-4448-876f-2d800f82a7d4...8313-6dde-47ac-83d1-149abb192a01', '9be0b0fd-bd3a-458d-a86d-8058b1b4d2b9', 'd22750ab-69c3-43ca-88ce-1c3604b57db9', ...]
+
+qa\automation\backend\modules\conftest.py:322: AssertionError
+---------------------------- Captured stdout setup ----------------------------
+{"code": "CONFLICT", "message": "User with email superadmin@test.com already exists", "status_code": 409, "path": "/api/v1/auth/register", "method": "POST", "event": "pike_exception_4xx", "level": "info", "timestamp": "2026-10-02T16:04:46.366486Z"}
+{"method": "POST", "path": "/api/v1/auth/register", "status_code": 409, "duration_ms": 68.09, "trace_id": "f6201aa2-b538-428e-b1b5-990331053055", "event": "http_request_4xx", "level": "warning", "timestamp": "2026-10-02T16:04:46.366963Z"}
+{"method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 294.38, "trace_id": "c638317f-aecf-4016-bdb6-c5591a07e820", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:04:46.662489Z"}
+{"method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 60.71, "trace_id": "83ac44c8-ed76-4aeb-aff0-73929683389b", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:04:46.730642Z"}
+{"schema": "org_org_3376643151_4dfad7", "event": "created_schema", "level": "info", "timestamp": "2026-10-02T16:04:46.800559Z"}
+{"method": "POST", "path": "/api/v1/orgs", "status_code": 201, "duration_ms": 65.44, "trace_id": "524da041-3e5c-4783-8fe3-31ff3039098b", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:04:46.805566Z"}
+---------------------------- Captured stdout call -----------------------------
+{"method": "GET", "path": "/api/v1/orgs", "status_code": 200, "duration_ms": 57.25, "trace_id": "956e7ef8-4899-45c0-be4e-82ee5900e7b9", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:04:46.875255Z"}
+___________________________ test_list_org_placement ___________________________
+
+admin = <backend.modules.conftest.Api object at 0x000001B439857E90>
+org = {'app_creation_role': 'admin', 'created_at': '2026-10-02T16:12:31.320486', 'data_plane_status': 'active', 'db_schema': 'org_org_b9abf4628c_410c29', ...}
+
+    async def test_list_org_placement(admin: Api, org):
+        body = await admin.ok("GET", "/admin/orgs/placement", params={"limit": 500})
+    
+        assert set(body) >= {"items", "total", "offset", "limit"}
+>       assert_contains(body, org["id"], "org")
+
+qa\automation\backend\modules\test_shards.py:299: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+payload = {'items': [{'data_plane_status': 'active', 'db_schema': 'org_acme_ddfc99c776_13d580', 'id': '13d580d2-e186-4439-bf63-a...91345-b684-4021-988a-c75128b273b2', 'name': 'Org org-0072246179', ...}, ...], 'limit': 500, 'offset': 0, 'total': 1086}
+resource_id = '410c290c-61e8-4727-9c8c-67193f34ac05', what = 'org'
+
+    def assert_contains(payload: Any, resource_id: str, what: str = "resource") -> None:
+        """Assert a listing contains `resource_id`.
+    
+        Containment rather than equality: `pike_test` is shared, so any list
+        endpoint may legitimately return rows this test did not create.
+        """
+        found = ids_of(payload)
+>       assert resource_id in found, f"{what} {resource_id} missing from listing {found[:20]}"
+E       AssertionError: org 410c290c-61e8-4727-9c8c-67193f34ac05 missing from listing ['13d580d2-e186-4439-bf63-a70781cb6676', '39846aec-b7d8-446f-a5d6-292b04b21206', '7f4a1ab5-029d-4521-a3e2-475381f50a5b', '8d05a502-a764-4f84-a118-c9ef3ca52191', '3d5e5816-1c6f-47d3-a8fc-3131c6afe945', '54e91345-b684-4021-988a-c75128b273b2', '25931cea-e12e-4b48-b787-88d96eb40e90', 'a1228b07-4135-4b33-8585-ec4eb4ddbec8', '6b155d05-afd3-4fdc-9aef-f144ce1c42b5', '6927df82-787e-43e4-b929-ef5b66220c39', '7d8a3305-e8cf-4664-b9f4-bf040b73753a', '23a07599-f6e9-486a-9197-4f216f2eb8e3', 'e2a57ecd-9c07-471a-aba8-8a298ea1cbba', '21530b04-583d-4c7f-8a87-dd003580c020', '95df2a94-536c-4ea7-b25d-754168cc2fd1', '6ceee7a5-3328-482f-8b56-089a1af76283', 'ba6be6b2-dbe9-46b1-9dc4-c6f9c248b2f1', 'ae0ee45a-8066-4311-9982-dceae01234ba', 'a6acea40-64c0-47f8-aeee-5ff09b0e7a83', '1785473b-066c-406e-9045-a741dcb67cb1']
+E       assert '410c290c-61e8-4727-9c8c-67193f34ac05' in ['13d580d2-e186-4439-bf63-a70781cb6676', '39846aec-b7d8-446f-a5d6-292b04b21206', '7f4a1ab5-029d-4521-a3e2-475381f50a5b...a502-a764-4f84-a118-c9ef3ca52191', '3d5e5816-1c6f-47d3-a8fc-3131c6afe945', '54e91345-b684-4021-988a-c75128b273b2', ...]
+
+qa\automation\backend\modules\conftest.py:322: AssertionError
+---------------------------- Captured stdout setup ----------------------------
+{"code": "CONFLICT", "message": "User with email superadmin@test.com already exists", "status_code": 409, "path": "/api/v1/auth/register", "method": "POST", "event": "pike_exception_4xx", "level": "info", "timestamp": "2026-10-02T16:12:30.945982Z"}
+{"method": "POST", "path": "/api/v1/auth/register", "status_code": 409, "duration_ms": 51.16, "trace_id": "3b589f44-e48d-4d20-b473-70029edee1a5", "event": "http_request_4xx", "level": "warning", "timestamp": "2026-10-02T16:12:30.946342Z"}
+{"method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 265.22, "trace_id": "f10eff92-3b2c-4df2-9a99-fcbe7c5b851b", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:31.212622Z"}
+{"method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 43.34, "trace_id": "e68411ce-e5c4-4ac1-a196-d45883aa872a", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:31.263498Z"}
+{"schema": "org_org_b9abf4628c_410c29", "event": "created_schema", "level": "info", "timestamp": "2026-10-02T16:12:31.332116Z"}
+{"method": "POST", "path": "/api/v1/orgs", "status_code": 201, "duration_ms": 66.61, "trace_id": "f4bce3d9-a8a6-47d1-bd6b-17846e7c7a66", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:31.337034Z"}
+---------------------------- Captured stdout call -----------------------------
+{"method": "GET", "path": "/api/v1/admin/orgs/placement", "status_code": 200, "duration_ms": 64.69, "trace_id": "5e7fd046-d3b3-4bc3-8aba-c8b75cec5f26", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:31.413502Z"}
+________________ test_placement_carries_the_orgs_physical_home ________________
+
+admin = <backend.modules.conftest.Api object at 0x000001B439AA7B30>
+org = {'app_creation_role': 'admin', 'created_at': '2026-10-02T16:12:31.927988', 'data_plane_status': 'active', 'db_schema': 'org_org_ecfad8d17f_e035d3', ...}
+
+    async def test_placement_carries_the_orgs_physical_home(admin: Api, org):
+        body = await admin.ok("GET", "/admin/orgs/placement", params={"limit": 500})
+>       found = next(o for o in body["items"] if o["id"] == org["id"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+qa\automation\backend\modules\test_shards.py:304: StopIteration
+
+The above exception was the direct cause of the following exception:
+
+self = <Coroutine test_placement_carries_the_orgs_physical_home>
+
+    def runtest(self) -> None:
+        runner_fixture_id = f"_{self._loop_scope}_scoped_runner"
+        runner = self._request.getfixturevalue(runner_fixture_id)
+        context = contextvars.copy_context()
+        synchronized_obj = _synchronize_coroutine(
+            getattr(*self._synchronization_target_attr), runner, context
+        )
+        with MonkeyPatch.context() as c:
+            c.setattr(*self._synchronization_target_attr, synchronized_obj)
+>           super().runtest()
+
+backend\.venv\Lib\site-packages\pytest_asyncio\plugin.py:469: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+backend\.venv\Lib\site-packages\pytest_asyncio\plugin.py:716: in inner
+    runner.run(coro, context=context)
+C:\Python314\Lib\asyncio\runners.py:127: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <ProactorEventLoop running=False closed=False debug=False>
+future = <Task finished name='Task-78571' coro=<test_placement_carries_the_orgs_physical_home() done, defined at C:\kiranworksp...kegit\KBase\qa\automation\backend\modules\test_shards.py:302> exception=RuntimeError('coroutine raised StopIteration')>
+
+    def run_until_complete(self, future):
+        """Run until the Future is done.
+    
+        If the argument is a coroutine, it is wrapped in a Task.
+    
+        WARNING: It would be disastrous to call run_until_complete()
+        with the same coroutine twice -- it would wrap it in two
+        different Tasks and that can't be good.
+    
+        Return the Future's result, or raise its exception.
+        """
+        self._check_closed()
+        self._check_running()
+    
+        new_task = not futures.isfuture(future)
+        future = tasks.ensure_future(future, loop=self)
+        if new_task:
+            # An exception is raised if the future didn't complete, so there
+            # is no need to log the "destroy pending task" message
+            future._log_destroy_pending = False
+    
+        future.add_done_callback(_run_until_complete_cb)
+        try:
+            self.run_forever()
+        except:
+            if new_task and future.done() and not future.cancelled():
+                # The coroutine raised a BaseException. Consume the exception
+                # to not log a warning, the caller doesn't have access to the
+                # local task.
+                future.exception()
+            raise
+        finally:
+            future.remove_done_callback(_run_until_complete_cb)
+        if not future.done():
+            raise RuntimeError('Event loop stopped before Future completed.')
+    
+>       return future.result()
+               ^^^^^^^^^^^^^^^
+E       RuntimeError: coroutine raised StopIteration
+
+C:\Python314\Lib\asyncio\base_events.py:719: RuntimeError
+---------------------------- Captured stdout setup ----------------------------
+{"code": "CONFLICT", "message": "User with email superadmin@test.com already exists", "status_code": 409, "path": "/api/v1/auth/register", "method": "POST", "event": "pike_exception_4xx", "level": "info", "timestamp": "2026-10-02T16:12:31.505104Z"}
+{"method": "POST", "path": "/api/v1/auth/register", "status_code": 409, "duration_ms": 61.17, "trace_id": "ddbb37bd-bdc2-4127-b332-ec0fcda8ad13", "event": "http_request_4xx", "level": "warning", "timestamp": "2026-10-02T16:12:31.505594Z"}
+{"method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 277.92, "trace_id": "f1c3b297-4aa2-44b5-adfd-3d3dd5b8a356", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:31.784692Z"}
+{"method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 61.34, "trace_id": "9aec7842-a9ae-4ada-a5eb-66d7573bdff5", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:31.855219Z"}
+{"schema": "org_org_ecfad8d17f_e035d3", "event": "created_schema", "level": "info", "timestamp": "2026-10-02T16:12:31.942545Z"}
+{"method": "POST", "path": "/api/v1/orgs", "status_code": 201, "duration_ms": 82.11, "trace_id": "8dc8cda7-9b4f-49c8-9a75-9e78b621a4d9", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:31.948420Z"}
+---------------------------- Captured stdout call -----------------------------
+{"method": "GET", "path": "/api/v1/admin/orgs/placement", "status_code": 200, "duration_ms": 60.57, "trace_id": "4ebd09e6-c1a1-4d76-bd71-dfc0c3672d61", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:32.022358Z"}
+_____________ test_placement_spans_every_org_not_just_the_callers _____________
+
+admin = <backend.modules.conftest.Api object at 0x000001B43EA3D730>
+member = <backend.modules.conftest.Api object at 0x000001B43EA3DBB0>
+org = {'app_creation_role': 'admin', 'created_at': '2026-10-02T16:12:33.116078', 'data_plane_status': 'active', 'db_schema': 'org_org_7e2f351cb0_d0ca4f', ...}
+
+    async def test_placement_spans_every_org_not_just_the_callers(admin: Api, member, org):
+        """The reason this is not `GET /orgs`: that route is scoped to the caller's
+        memberships, and an operator needs the cross-org roll-up."""
+        slug = unique("org").replace("_", "-")
+        other = await admin.ok("POST", "/orgs", 201, json={"name": f"Org {slug}", "slug": slug})
+    
+        body = await admin.ok("GET", "/admin/orgs/placement", params={"limit": 500})
+>       assert_contains(body, org["id"], "org")
+
+qa\automation\backend\modules\test_shards.py:318: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+payload = {'items': [{'data_plane_status': 'active', 'db_schema': 'org_acme_ddfc99c776_13d580', 'id': '13d580d2-e186-4439-bf63-a...91345-b684-4021-988a-c75128b273b2', 'name': 'Org org-0072246179', ...}, ...], 'limit': 500, 'offset': 0, 'total': 1089}
+resource_id = 'd0ca4f5d-b2fd-4387-9d5c-4a9ef9aa8f58', what = 'org'
+
+    def assert_contains(payload: Any, resource_id: str, what: str = "resource") -> None:
+        """Assert a listing contains `resource_id`.
+    
+        Containment rather than equality: `pike_test` is shared, so any list
+        endpoint may legitimately return rows this test did not create.
+        """
+        found = ids_of(payload)
+>       assert resource_id in found, f"{what} {resource_id} missing from listing {found[:20]}"
+E       AssertionError: org d0ca4f5d-b2fd-4387-9d5c-4a9ef9aa8f58 missing from listing ['13d580d2-e186-4439-bf63-a70781cb6676', '39846aec-b7d8-446f-a5d6-292b04b21206', '7f4a1ab5-029d-4521-a3e2-475381f50a5b', '8d05a502-a764-4f84-a118-c9ef3ca52191', '3d5e5816-1c6f-47d3-a8fc-3131c6afe945', '54e91345-b684-4021-988a-c75128b273b2', '25931cea-e12e-4b48-b787-88d96eb40e90', 'a1228b07-4135-4b33-8585-ec4eb4ddbec8', '6b155d05-afd3-4fdc-9aef-f144ce1c42b5', '6927df82-787e-43e4-b929-ef5b66220c39', '7d8a3305-e8cf-4664-b9f4-bf040b73753a', '23a07599-f6e9-486a-9197-4f216f2eb8e3', 'e2a57ecd-9c07-471a-aba8-8a298ea1cbba', '21530b04-583d-4c7f-8a87-dd003580c020', '95df2a94-536c-4ea7-b25d-754168cc2fd1', '6ceee7a5-3328-482f-8b56-089a1af76283', 'ba6be6b2-dbe9-46b1-9dc4-c6f9c248b2f1', 'ae0ee45a-8066-4311-9982-dceae01234ba', 'a6acea40-64c0-47f8-aeee-5ff09b0e7a83', '1785473b-066c-406e-9045-a741dcb67cb1']
+E       assert 'd0ca4f5d-b2fd-4387-9d5c-4a9ef9aa8f58' in ['13d580d2-e186-4439-bf63-a70781cb6676', '39846aec-b7d8-446f-a5d6-292b04b21206', '7f4a1ab5-029d-4521-a3e2-475381f50a5b...a502-a764-4f84-a118-c9ef3ca52191', '3d5e5816-1c6f-47d3-a8fc-3131c6afe945', '54e91345-b684-4021-988a-c75128b273b2', ...]
+
+qa\automation\backend\modules\conftest.py:322: AssertionError
+---------------------------- Captured stdout setup ----------------------------
+{"code": "CONFLICT", "message": "User with email superadmin@test.com already exists", "status_code": 409, "path": "/api/v1/auth/register", "method": "POST", "event": "pike_exception_4xx", "level": "info", "timestamp": "2026-10-02T16:12:32.138126Z"}
+{"method": "POST", "path": "/api/v1/auth/register", "status_code": 409, "duration_ms": 51.58, "trace_id": "148c0585-955f-4b80-86e5-7e69b49ad641", "event": "http_request_4xx", "level": "warning", "timestamp": "2026-10-02T16:12:32.138565Z"}
+{"method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 268.46, "trace_id": "d77b5ae7-5044-4ee8-9926-28ba094f46a4", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:32.408036Z"}
+{"method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 38.61, "trace_id": "3ad0857e-418c-41f1-97fe-2ed1d87faae6", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:32.453967Z"}
+{"method": "POST", "path": "/api/v1/auth/register", "status_code": 201, "duration_ms": 258.04, "trace_id": "d0524c93-7196-4edb-8671-ba11f14f0f63", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:32.718849Z"}
+{"method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 271.56, "trace_id": "cbfef39f-12d8-4462-a83b-92cf7712efc4", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:33.005544Z"}
+{"method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 44.1, "trace_id": "0a43bea6-a33f-45e3-b61f-f45fe2628f3f", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:33.056451Z"}
+{"schema": "org_org_7e2f351cb0_d0ca4f", "event": "created_schema", "level": "info", "timestamp": "2026-10-02T16:12:33.128367Z"}
+{"method": "POST", "path": "/api/v1/orgs", "status_code": 201, "duration_ms": 71.03, "trace_id": "b70a1fe2-2ef6-481c-a28d-fa99c8a145ec", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:33.134712Z"}
+---------------------------- Captured stdout call -----------------------------
+{"schema": "org_org_73f18362f0_91cfec", "event": "created_schema", "level": "info", "timestamp": "2026-10-02T16:12:33.228033Z"}
+{"method": "POST", "path": "/api/v1/orgs", "status_code": 201, "duration_ms": 77.92, "trace_id": "f5f66829-0fd1-42c7-94ad-50a47cb9c5c5", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:33.234369Z"}
+{"method": "GET", "path": "/api/v1/admin/orgs/placement", "status_code": 200, "duration_ms": 68.13, "trace_id": "76a82fc8-ecff-4cfb-a126-910257ba8ff9", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:12:33.317335Z"}
+_______________ test_search_finds_user_by_name_for_super_admin ________________
+
+admin = <backend.modules.conftest.Api object at 0x000001B442C677D0>
+member = <backend.modules.conftest.Api object at 0x000001B442C64EF0>
+
+    async def test_search_finds_user_by_name_for_super_admin(admin: Api, member: Api):
+        results = await admin.ok("GET", "/users/search", params={"q": "Member User"})
+>       assert member.user_id in [u["id"] for u in results]
+E       AssertionError: assert '7aa2935c-feae-44ab-995a-bc3a7d45d01b' in ['fa5f7abe-29a2-428c-8cda-f5d008e6d849', 'dff78653-bed4-4ce5-bd2a-ed0f752f572a', '25e06645-6d36-40b6-9309-9f68da3533c7...a08e-eaa9-4663-867a-d53a13898906', '6c3a797d-cba4-443b-a59c-065f33cbb597', '3b452a34-1193-4317-966e-a93e469febeb', ...]
+E        +  where '7aa2935c-feae-44ab-995a-bc3a7d45d01b' = <backend.modules.conftest.Api object at 0x000001B442C64EF0>.user_id
+
+qa\automation\backend\modules\test_users.py:258: AssertionError
+---------------------------- Captured stdout setup ----------------------------
+{"code": "CONFLICT", "message": "User with email superadmin@test.com already exists", "status_code": 409, "path": "/api/v1/auth/register", "method": "POST", "event": "pike_exception_4xx", "level": "info", "timestamp": "2026-10-02T16:13:54.283538Z"}
+{"method": "POST", "path": "/api/v1/auth/register", "status_code": 409, "duration_ms": 58.25, "trace_id": "4bfebcf5-7cf6-4b2c-99e2-3a9214c5edfa", "event": "http_request_4xx", "level": "warning", "timestamp": "2026-10-02T16:13:54.283905Z"}
+{"method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 266.67, "trace_id": "505eba4e-dc44-42f8-af70-1f6f1f6a5e10", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:13:54.551646Z"}
+{"method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 58.6, "trace_id": "e74deeec-89d9-4f41-b462-d732c9a22fb3", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:13:54.618485Z"}
+{"method": "POST", "path": "/api/v1/auth/register", "status_code": 201, "duration_ms": 277.58, "trace_id": "f09de705-1891-4663-a4cd-00bda3b6493c", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:13:54.902573Z"}
+{"method": "POST", "path": "/api/v1/auth/login", "status_code": 200, "duration_ms": 255.17, "trace_id": "6a54da49-36a0-4de0-a836-4d69c0bd9a98", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:13:55.166772Z"}
+{"method": "GET", "path": "/api/v1/users/me", "status_code": 200, "duration_ms": 69.24, "trace_id": "9d1baefd-dcaf-4f19-887e-c64fa17065fb", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:13:55.245811Z"}
+---------------------------- Captured stdout call -----------------------------
+{"method": "GET", "path": "/api/v1/users/search", "status_code": 200, "duration_ms": 64.13, "trace_id": "8965c383-489b-4058-9e7e-0e0ff630dc08", "event": "http_request", "level": "info", "timestamp": "2026-10-02T16:13:55.317852Z"}
+Test 
+automation/backend/modules/test_shards.py::test_a_shard_can_be_closed_while_ano
+ther_stays_open was skipped. Reason: 
+('C:\\kiranworkspace\\pikegit\\KBase\\qa\\automation\\backend\\modules\\test_sh
+ards.py', 274, 'Skipped: single-shard deployment: there is no second shard to 
+keep open')
+=========================== short test summary info ===========================
+FAILED qa\automation\backend\modules\test_document_templates.py::test_the_bytes_are_stored_and_fetchable
+FAILED qa\automation\backend\modules\test_orgs.py::test_list_orgs_returns_own_orgs
+FAILED qa\automation\backend\modules\test_shards.py::test_list_org_placement
+FAILED qa\automation\backend\modules\test_shards.py::test_placement_carries_the_orgs_physical_home
+FAILED qa\automation\backend\modules\test_shards.py::test_placement_spans_every_org_not_just_the_callers
+FAILED qa\automation\backend\modules\test_users.py::test_search_finds_user_by_name_for_super_admin
+6 failed, 1432 passed, 1 skipped, 43 xfailed in 1781.06s (0:29:41)

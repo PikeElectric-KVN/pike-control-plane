@@ -1,0 +1,236 @@
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { ArrowLeft, Clock, Save, Sparkles, AlertCircle } from 'lucide-react'
+import CodeMirror from '@uiw/react-codemirror'
+import { dracula } from '@uiw/codemirror-theme-dracula'
+import { sectionsApi } from '@/api/sections'
+import { aiCheckpointsApi } from '@/api/aiCheckpoints'
+import { Button } from '@/components/ui/button'
+import { CustomPageFrame } from '@/components/custom-page/CustomPageFrame'
+import type { CustomPageContent, CustomPageChatMessage } from '@/types'
+import { useAppBuilderDock } from '@/store/appBuilderDockStore'
+
+type EditorTab = 'html' | 'css' | 'js'
+
+export function SectionBuilderPage() {
+  const { orgId, appId, sectionId } = useParams<{ orgId: string; appId: string; sectionId: string }>()
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  // Asking the AI to build a section happens in the App Builder panel now —
+  // one agent, one app-level conversation, on every screen.
+  const openDock = useAppBuilderDock((s) => s.setOpen)
+
+  const [html, setHtml] = useState('')
+  const [css, setCss] = useState('')
+  const [js, setJs] = useState('')
+  // Kept only to round-trip them on save: `ai_prompt` and the transcript from
+  // when this section had its own chat are the team's record of how it was
+  // built, so saving from the editors must not wipe them. Nothing writes them.
+  const [aiPrompt, setAiPrompt] = useState('')
+  const [chat, setChat] = useState<CustomPageChatMessage[]>([])
+  const [tab, setTab] = useState<EditorTab>('html')
+  const [err, setErr] = useState<string | null>(null)
+  const [previewContent, setPreviewContent] = useState<CustomPageContent | null>(null)
+  const [loaded, setLoaded] = useState(false)
+  const [showCheckpoints, setShowCheckpoints] = useState(false)
+  const checkpointsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!showCheckpoints) return
+    const handler = (e: MouseEvent) => {
+      if (checkpointsRef.current && !checkpointsRef.current.contains(e.target as Node)) {
+        setShowCheckpoints(false)
+      }
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [showCheckpoints])
+
+  const { data: checkpoints = [], refetch: refetchCheckpoints } = useQuery({
+    queryKey: ['ai-checkpoints', appId, sectionId],
+    queryFn: () => aiCheckpointsApi.list(appId!, sectionId!),
+    enabled: !!appId && !!sectionId,
+  })
+
+  const createCheckpointMutation = useMutation({
+    mutationFn: (args: { label: string; snapshot: { html: string; css: string; js: string } }) =>
+      aiCheckpointsApi.create(appId!, {
+        resource_type: 'section',
+        resource_id: sectionId!,
+        label: args.label,
+        content: args.snapshot,
+      }),
+    onSuccess: () => refetchCheckpoints(),
+    onError: (e: any) => setErr(e?.message ?? 'Failed to save checkpoint.'),
+  })
+
+  const deleteCheckpointMutation = useMutation({
+    mutationFn: (checkpointId: string) => aiCheckpointsApi.delete(appId!, checkpointId),
+    onSuccess: () => refetchCheckpoints(),
+  })
+
+  const { data: section } = useQuery({
+    queryKey: ['section', sectionId],
+    queryFn: () => sectionsApi.get(orgId!, appId!, sectionId!),
+    enabled: !!sectionId,
+    staleTime: 0,
+  })
+
+  useEffect(() => {
+    if (section && !loaded) {
+      const c = section.content
+      setHtml(c?.html ?? '')
+      setCss(c?.css ?? '')
+      setJs(c?.js ?? '')
+      setAiPrompt(c?.ai_prompt ?? '')
+      setChat(c?.chat_history ?? [])
+      setPreviewContent({ html: c?.html ?? '', css: c?.css ?? '', js: c?.js ?? '' })
+      setLoaded(true)
+    }
+  }, [section, loaded])
+
+  const liveContent = useMemo<CustomPageContent>(() => ({ html, css, js }), [html, css, js])
+
+  // Debounce live edits into the preview — auto-updates 500ms after the user stops typing.
+  useEffect(() => {
+    const t = setTimeout(() => setPreviewContent(liveContent), 500)
+    return () => clearTimeout(t)
+  }, [liveContent])
+
+  const saveMutation = useMutation({
+    mutationFn: () =>
+      sectionsApi.update(orgId!, appId!, sectionId!, {
+        content: { html, css, js, ai_prompt: aiPrompt || null, chat_history: chat },
+      }),
+    onSuccess: () => {
+      setErr(null)
+      qc.invalidateQueries({ queryKey: ['section', sectionId] })
+      qc.invalidateQueries({ queryKey: ['sections', orgId, appId] })
+    },
+    onError: (e: any) => setErr(e?.response?.data?.detail ?? e?.message ?? 'Save failed.'),
+  })
+
+  const editorValue = tab === 'html' ? html : tab === 'css' ? css : js
+  const setEditorValue = tab === 'html' ? setHtml : tab === 'css' ? setCss : setJs
+
+  return (
+    <div className="flex flex-col h-[calc(100vh-7rem)]">
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-3">
+        <button
+          onClick={() => navigate(`/orgs/${orgId}/apps/${appId}/sections`)}
+          className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </button>
+        <div className="flex-1 min-w-0">
+          <h1 className="text-xl font-semibold text-foreground truncate">{section?.name ?? 'Section'}</h1>
+          <p className="text-xs text-muted-foreground">Reusable AI-built block — full HTML/CSS/JS, sandboxed. Embed it on any page.</p>
+        </div>
+        <div className="relative" ref={checkpointsRef}>
+          <Button variant="outline" size="sm" onClick={() => setShowCheckpoints((v) => !v)} title="Checkpoints">
+            <Clock className="h-4 w-4 mr-1.5" />
+            Checkpoints{checkpoints.length > 0 && <span className="ml-1 text-[10px] text-muted-foreground">({checkpoints.length})</span>}
+          </Button>
+          {showCheckpoints && (
+            <div className="absolute right-0 top-full mt-1 z-30 w-80 rounded-lg border border-border bg-popover shadow-lg p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-muted-foreground" /> Checkpoints
+                </p>
+                <Button size="sm" variant="outline" onClick={() => createCheckpointMutation.mutate({ label: 'Manual checkpoint', snapshot: { html, css, js } })} isLoading={createCheckpointMutation.isPending}>
+                  Save
+                </Button>
+              </div>
+              {checkpoints.length === 0 ? (
+                <p className="text-[11px] text-muted-foreground italic">No checkpoints yet. Save one before a risky edit to get a restore point.</p>
+              ) : (
+                <div className="space-y-1 max-h-56 overflow-y-auto">
+                  {checkpoints.map((cp) => (
+                    <div key={cp.id} className="flex items-center gap-2 rounded-md border border-border bg-surface/50 px-2 py-1.5">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium text-foreground truncate">{cp.label}</p>
+                        <p className="text-[10px] text-muted-foreground">{new Date(cp.created_at).toLocaleString()}</p>
+                      </div>
+                      <button
+                        onClick={() => { setHtml(cp.content.html); setCss(cp.content.css); setJs(cp.content.js); setShowCheckpoints(false) }}
+                        className="shrink-0 text-[11px] px-2 py-0.5 rounded border border-border text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
+                      >
+                        Restore
+                      </button>
+                      <button
+                        onClick={() => deleteCheckpointMutation.mutate(cp.id)}
+                        className="shrink-0 text-[11px] px-1.5 py-0.5 rounded border border-border text-muted-foreground hover:text-destructive hover:border-destructive/40 transition-colors"
+                        title="Delete checkpoint"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        <Button variant="outline" size="sm" onClick={() => saveMutation.mutate()} isLoading={saveMutation.isPending}>
+          <Save className="h-4 w-4 mr-1.5" /> Save
+        </Button>
+      </div>
+
+      {err && (
+        <div className="flex items-center gap-2 text-xs text-destructive mb-2">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" /> {err}
+        </div>
+      )}
+      <div className="flex-1 grid grid-cols-2 gap-3 min-h-0">
+        {/* Left: code editors */}
+        <div className="flex flex-col min-h-0 border border-border rounded-lg overflow-hidden">
+          <div className="flex items-center gap-0.5 border-b border-border px-2 bg-surface">
+            {(['html', 'css', 'js'] as EditorTab[]).map((t) => (
+              <button
+                key={t}
+                onClick={() => setTab(t)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs uppercase tracking-wide border-b-2 transition-colors ${
+                  tab === t ? 'border-primary text-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+            {/* Where the per-section chat tab used to be: one AI, app-wide. */}
+            <button
+              onClick={() => openDock(true)}
+              title="Open the App Builder panel (Ctrl+I)"
+              className="ml-auto flex items-center gap-1.5 px-2 py-1 text-[11px] text-muted-foreground hover:text-primary transition-colors"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Build with AI
+            </button>
+          </div>
+
+          <div className="flex-1 min-h-0 overflow-auto">
+            <CodeMirror
+              value={editorValue}
+              onChange={(v) => setEditorValue(v)}
+              theme={dracula}
+              height="100%"
+              style={{ height: '100%', fontSize: 13 }}
+            />
+          </div>
+        </div>
+
+        {/* Right: live preview */}
+        <div className="flex flex-col min-h-0 border border-border rounded-lg overflow-hidden bg-background">
+          <div className="px-3 py-1.5 border-b border-border bg-surface text-[11px] text-muted-foreground">
+            Preview (sandboxed) — updates automatically as you edit
+          </div>
+          <div className="flex-1 min-h-0">
+            <CustomPageFrame content={previewContent} orgId={orgId!} appId={appId!} title={section?.name} />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

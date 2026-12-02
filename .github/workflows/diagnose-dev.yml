@@ -1,0 +1,147 @@
+name: Diagnose Dev
+
+# Read-only. Prints the state of a dev Container App's revisions and the boot
+# logs of whichever one you name, into the Actions log.
+#
+# Why this exists: `az containerapp update` returns as soon as a revision is
+# CREATED, not when it is healthy. A revision that crashes on boot therefore
+# leaves traffic on the last healthy revision and the deploy still reports
+# success — the API silently keeps serving the previous image. The only record
+# of why it crashed is the container's own log, which otherwise needs Azure
+# access. This workflow borrows the deploy's federated identity to fetch it.
+#
+# Nothing here writes: no image is built, no revision is rolled, no traffic
+# moves. Safe to run at any time, including against prod-shaped environments.
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Which Container App to inspect
+        type: choice
+        default: kbase-dev-backend
+        options:
+          - kbase-dev-backend
+          - kbase-dev-frontend
+          - kbase-dev-runtime
+      revision:
+        description: Revision to pull logs from. Blank = the latest one.
+        type: string
+        default: ''
+      tail:
+        description: Log lines to fetch
+        type: string
+        default: '400'
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  diagnose:
+    name: Inspect ${{ inputs.app }}
+    runs-on: ubuntu-latest
+    environment: dev # the AZURE_* vars and the federated credential live here
+
+    steps:
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Revision history
+        # The decisive table. A healthy deploy shows the newest revision with
+        # traffic 100; a crash-on-boot shows it at traffic 0 with an older
+        # revision still serving, and `image` names which build each one runs.
+        run: |
+          az containerapp revision list \
+            --name "${{ inputs.app }}" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --query "reverse(sort_by([].{created:properties.createdTime,rev:name,active:properties.active,state:properties.runningState,traffic:properties.trafficWeight,replicas:properties.replicas,image:properties.template.containers[0].image}, &created))" \
+            -o table
+
+      - name: Resolve target revision
+        id: target
+        run: |
+          REV="${{ inputs.revision }}"
+          if [ -z "$REV" ]; then
+            REV="$(az containerapp show \
+              --name "${{ inputs.app }}" \
+              --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+              --query "properties.latestRevisionName" -o tsv)"
+          fi
+          echo "Target revision: $REV"
+          echo "rev=$REV" >> "$GITHUB_OUTPUT"
+
+      - name: Revision detail
+        # `runningState` plus, when the platform knows it, the reason — a failed
+        # image pull, a probe that never passed, a container that exited.
+        run: |
+          az containerapp revision show \
+            --name "${{ inputs.app }}" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --revision "${{ steps.target.outputs.rev }}" \
+            --query "properties.{state:runningState,detail:runningStateDetails,active:active,traffic:trafficWeight,provisioning:provisioningState,created:createdTime}" \
+            -o yaml || true
+
+      - name: Replica / container state
+        # For a crash-looping container this is often where the exit code and
+        # restart count show up, even when the log stream has nothing left.
+        run: |
+          az containerapp replica list \
+            --name "${{ inputs.app }}" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --revision "${{ steps.target.outputs.rev }}" \
+            --query "[].{replica:name,created:properties.createdTime,containers:properties.containers[].{name:name,ready:ready,started:started,restarts:restartCount,state:runningState,detail:runningStateDetails}}" \
+            -o yaml || echo "(no live replicas — the container is not running; see the Log Analytics step below)"
+
+      - name: Console log (the application's own output)
+        # This is the traceback, when a replica still exists to stream from.
+        # Never fail the job on it: a revision that is fully dead has nothing to
+        # attach to, and the Log Analytics step below is the fallback.
+        run: |
+          az containerapp logs show \
+            --name "${{ inputs.app }}" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --revision "${{ steps.target.outputs.rev }}" \
+            --type console \
+            --tail "${{ inputs.tail }}" || echo "(console stream unavailable — see Log Analytics below)"
+
+      - name: System log (the platform's view)
+        # Image pull failures and probe failures are reported here, not in the
+        # console stream — the container never got far enough to print anything.
+        run: |
+          az containerapp logs show \
+            --name "${{ inputs.app }}" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --revision "${{ steps.target.outputs.rev }}" \
+            --type system \
+            --tail "${{ inputs.tail }}" || echo "(system stream unavailable)"
+
+      - name: Log Analytics history (works for a dead revision)
+        # The streams above need a live replica. Container Apps also ships every
+        # line to the environment's Log Analytics workspace, which retains them
+        # after the replica is gone — so this is the one that works for a
+        # revision that crashed on boot and was never restarted.
+        run: |
+          set +e
+          az extension add --name log-analytics --yes --only-show-errors >/dev/null 2>&1
+          RG="${{ vars.AZURE_RESOURCE_GROUP }}"
+          ENV_ID="$(az containerapp show -n "${{ inputs.app }}" -g "$RG" --query "properties.environmentId" -o tsv)"
+          WS="$(az containerapp env show --ids "$ENV_ID" --query "properties.appLogsConfiguration.logAnalyticsConfiguration.customerId" -o tsv)"
+          if [ -z "$WS" ]; then
+            echo "Environment does not ship logs to Log Analytics — nothing to query."
+            exit 0
+          fi
+          echo "Workspace: $WS"
+          az monitor log-analytics query --workspace "$WS" --analytics-query "
+            ContainerAppConsoleLogs_CL
+            | where RevisionName_s == '${{ steps.target.outputs.rev }}'
+            | project TimeGenerated, Log_s
+            | order by TimeGenerated asc
+            | take ${{ inputs.tail }}
+          " -o table
+          if [ $? -ne 0 ]; then
+            echo "::warning::Log Analytics query failed — the deploy identity may lack Log Analytics Reader on the workspace."
+          fi

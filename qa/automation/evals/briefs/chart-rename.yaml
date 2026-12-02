@@ -1,0 +1,14 @@
+name: chart-rename
+max_warnings: 7
+expect_tables: [Orders]
+prompt: |
+  A small order tracker. Orders with a customer name, an amount and a status,
+  and a page showing how many orders are in each status.
+
+# The point of this brief. A column a chart groups by is renamed AFTER the
+# chart exists, which `create_report`'s own validation cannot catch because it
+# ran before the rename. The chart silently stops grouping and nothing in the
+# builder UI says so. The only way the agent finds out is by calling audit_app
+# again at the end of the turn — so this brief fails unless it does.
+follow_up: |
+  Rename the status column on Orders to stage.

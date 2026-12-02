@@ -1,0 +1,123 @@
+/* ── Leaflet theme overrides ───────────────────────────────────────────────── */
+
+/*
+ * Leaflet ships its own white chrome — popups, zoom controls, attribution — which
+ * sits on the map regardless of what the app is wearing. These rules replace it
+ * with the app's own surfaces.
+ *
+ * WHY THESE ARE NOT DARK-SCOPED
+ * -----------------------------
+ * This file used to carry a `.dark`-prefixed block with a hardcoded slate
+ * palette (#1A1D27 / #E8EAF0 / #2E3148) and let light themes fall through to
+ * Leaflet's defaults. That was wrong twice over:
+ *
+ *   1. The app ships SIX dark themes — dark, midnight, ocean, forest, rose,
+ *      amber — but only `.dark` was listed, so the other five got white popups
+ *      and white zoom buttons on a dark map. (index.css spells the full list out
+ *      at the `.dark, .midnight, .ocean, …` rule; this file was never updated to
+ *      match.)
+ *   2. Even on `.dark` the fixed hex palette ignored the theme it was supposedly
+ *      serving, so a dark-but-not-grey theme like ocean or rose still got slate.
+ *
+ * Driving everything from the design tokens removes the need to enumerate themes
+ * at all: `hsl(var(--popover))` is already correct in all twelve, light and dark,
+ * and stays correct when a theme is added. The tokens are the bare "H S% L%"
+ * triplets index.css declares, hence the hsl() wrapper — and that is also what
+ * lets the attribution bar take an alpha channel.
+ *
+ * The `!important`s are load-bearing: Leaflet's stylesheet targets these same
+ * elements and wins on specificity otherwise.
+ */
+
+/* ── Dark tiles for a provider that has none ────────────────────────────────── */
+
+/*
+ * The default basemap is keyless OpenStreetMap, which publishes NO dark style —
+ * the backend returns the same url for `light` and `dark`
+ * (map_tile_service.py, the `osm` provider: "there is no dark basemap"). So
+ * theme detection in `useBasemap` was already correct and already picking the
+ * dark url; it just got light tiles back. Hence "dark theme, white map": not a
+ * theming bug, an absent asset.
+ *
+ * Darkening the raster is the only fix that needs no API key. `invert` flips
+ * black ink on white paper to white ink on black; `hue-rotate(180deg)` puts the
+ * hues back where they started, so parks stay green-ish and water stays
+ * blue-ish instead of inverting to magenta and orange. The rest is trim: full
+ * inversion reads as harsh grey, so pull brightness and saturation down.
+ *
+ * `ThemedTileLayer` sets `.pk-map-synth-dark` ONLY when the theme is dark and
+ * the provider has no real dark style, so configuring CARTO / MapTiler / Stadia
+ * / Mapbox in App Settings → Basemap turns this off automatically and the map
+ * draws genuine dark cartography. Inverting an already-dark style would make it
+ * light again, which is exactly what the `hasDarkStyle` guard prevents.
+ *
+ * Scoped to the tile pane alone. Markers, polylines, popups and controls are
+ * siblings in other panes, so they keep their real colours — inverting them too
+ * would turn every red pin cyan.
+ */
+.pk-map-synth-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9) saturate(0.55);
+}
+
+/* ── Popups ── */
+.leaflet-popup-content-wrapper {
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  border: 1px solid hsl(var(--border));
+  box-shadow: var(--shadow-md);
+  border-radius: calc(var(--radius) - 2px);
+}
+
+.leaflet-popup-content {
+  font-size: 12px;
+  line-height: 1.5;
+  color: hsl(var(--popover-foreground));
+  margin: 8px 12px;
+}
+
+.leaflet-popup-tip {
+  background: hsl(var(--popover));
+  border: 1px solid hsl(var(--border));
+}
+
+.leaflet-popup-close-button {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+/* ── Zoom / layer controls ── */
+.leaflet-bar {
+  border: 1px solid hsl(var(--border)) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.leaflet-bar a {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+}
+
+.leaflet-bar a:hover {
+  background: hsl(var(--muted)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.leaflet-bar a:last-child {
+  border-bottom: none !important;
+}
+
+/* ── Attribution ── */
+/* Translucent so the map still reads underneath, which is why this one needs the
+   triplet rather than a resolved colour. */
+.leaflet-control-attribution {
+  background: hsl(var(--background) / 0.85) !important;
+  color: hsl(var(--muted-foreground)) !important;
+  font-size: 10px !important;
+}
+
+.leaflet-control-attribution a {
+  color: hsl(var(--foreground)) !important;
+}

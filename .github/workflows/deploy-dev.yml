@@ -1,0 +1,239 @@
+name: Deploy to Dev
+
+# Runs whenever a pull request is opened, updated, or reopened against main —
+# so the changes being reviewed get deployed to the dev environment for testing.
+on:
+  push:
+    branches: main
+  # Lets you re-run a deploy from the Actions tab without pushing a commit —
+  # useful when a revision failed for an environmental reason (a database that
+  # was unreachable, a transient identity failure) and the image is already fine.
+  workflow_dispatch:
+
+# Cancel an in-flight dev deploy when a new commit is pushed to the same PR —
+# avoids two builds racing to deploy the same Container App.
+concurrency:
+  group: deploy-dev-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  BACKEND_APP: kbase-dev-backend
+  FRONTEND_APP: kbase-dev-frontend
+  RUNTIME_APP: kbase-dev-runtime
+
+jobs:
+  # ── Build & deploy backend ─────────────────────────────────────────────────
+  deploy-backend:
+    name: Backend → Dev
+    runs-on: ubuntu-latest
+    environment: dev
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to ACR
+        run: az acr login --name ${{ vars.ACR_NAME }}
+
+      - name: Build & push backend image
+        run: |
+          IMAGE="${{ vars.ACR_NAME }}.azurecr.io/pike-backend:${{ github.sha }}"
+          docker build -t "$IMAGE" ./backend
+          docker push "$IMAGE"
+
+      - name: Deploy new backend revision
+        # The app is provisioned once via infra/main.bicep (CAE, Postgres, secrets,
+        # env vars). CI only rolls the image to a new revision on each merge.
+        #
+        # `az containerapp update` returns when the revision is CREATED, not when
+        # it is healthy, so it cannot be the last word: a revision that crashes on
+        # boot leaves traffic on the previous one and this job would still go
+        # green while the API quietly serves the old image. So we name the
+        # revision, then wait for the platform to tell us what became of it.
+        id: deploy
+        run: |
+          set -euo pipefail
+          RG="${{ vars.AZURE_RESOURCE_GROUP }}"
+          # Run number keeps the name unique when the same commit is redeployed.
+          SUFFIX="$(echo "${GITHUB_SHA}" | cut -c1-7)-${GITHUB_RUN_NUMBER}"
+
+          # ENVIRONMENT_NAME names this install (top-bar badge, promotions). Set on
+          # every deploy because Bicep only provisions once; idempotent.
+          az containerapp update \
+            --name "$BACKEND_APP" \
+            --resource-group "$RG" \
+            --image "${{ vars.ACR_NAME }}.azurecr.io/pike-backend:${{ github.sha }}" \
+            --set-env-vars "ENVIRONMENT_NAME=Dev" \
+            --revision-suffix "$SUFFIX" \
+            --output none
+
+          REV="$(az containerapp show -n "$BACKEND_APP" -g "$RG" \
+            --query "properties.latestRevisionName" -o tsv)"
+          echo "rev=$REV" >> "$GITHUB_OUTPUT"
+          echo "Created revision $REV — waiting for it to report healthy."
+
+          # The backend runs `alembic upgrade head` before it binds a port, so the
+          # startup probe allows ~310s for boot (infra/modules/backendContainerApp.bicep).
+          # Allow well past that before calling it a timeout rather than a slow start.
+          for i in $(seq 1 90); do
+            STATE="$(az containerapp revision show -n "$BACKEND_APP" -g "$RG" \
+              --revision "$REV" --query "properties.runningState" -o tsv 2>/dev/null || echo Unknown)"
+            echo "[$((i*10))s] $REV → $STATE"
+            case "$STATE" in
+              Running|RunningAtMaxScale)
+                TRAFFIC="$(az containerapp revision show -n "$BACKEND_APP" -g "$RG" \
+                  --revision "$REV" --query "properties.trafficWeight" -o tsv 2>/dev/null || echo '?')"
+                echo "Revision $REV is healthy (traffic: ${TRAFFIC}%)."
+                exit 0
+                ;;
+              Failed|Degraded)
+                echo "::error::Revision $REV is $STATE — it did not boot. Traffic is still on the previous revision, so the API is serving the OLD image. Boot logs follow."
+                exit 1
+                ;;
+            esac
+            sleep 10
+          done
+          echo "::error::Revision $REV never reported healthy within 900s (last state: $STATE). Boot logs follow."
+          exit 1
+
+      - name: Backend boot logs (on failure)
+        # The whole point of the gate above: put the reason in this job's log, so
+        # diagnosing a failed deploy does not require Azure portal or CLI access.
+        if: failure() && steps.deploy.outputs.rev != ''
+        run: |
+          RG="${{ vars.AZURE_RESOURCE_GROUP }}"
+          REV="${{ steps.deploy.outputs.rev }}"
+
+          echo "───────── revision detail ─────────"
+          az containerapp revision show -n "$BACKEND_APP" -g "$RG" --revision "$REV" \
+            --query "properties.{state:runningState,detail:runningStateDetails,provisioning:provisioningState}" -o yaml || true
+
+          echo "───────── replica / container state ─────────"
+          az containerapp replica list -n "$BACKEND_APP" -g "$RG" --revision "$REV" \
+            --query "[].{replica:name,containers:properties.containers[].{ready:ready,started:started,restarts:restartCount,state:runningState,detail:runningStateDetails}}" -o yaml \
+            || echo "(no live replicas)"
+
+          echo "───────── console log (application output) ─────────"
+          az containerapp logs show -n "$BACKEND_APP" -g "$RG" --revision "$REV" \
+            --type console --tail 400 || echo "(console stream unavailable — see Log Analytics below)"
+
+          echo "───────── system log (platform events) ─────────"
+          az containerapp logs show -n "$BACKEND_APP" -g "$RG" --revision "$REV" \
+            --type system --tail 200 || echo "(system stream unavailable)"
+
+          echo "───────── Log Analytics (retained after the replica dies) ─────────"
+          set +e
+          az extension add --name log-analytics --yes --only-show-errors >/dev/null 2>&1
+          ENV_ID="$(az containerapp show -n "$BACKEND_APP" -g "$RG" --query "properties.environmentId" -o tsv)"
+          WS="$(az containerapp env show --ids "$ENV_ID" \
+            --query "properties.appLogsConfiguration.logAnalyticsConfiguration.customerId" -o tsv)"
+          if [ -n "$WS" ]; then
+            az monitor log-analytics query --workspace "$WS" --analytics-query "
+              ContainerAppConsoleLogs_CL
+              | where RevisionName_s == '$REV'
+              | project TimeGenerated, Log_s
+              | order by TimeGenerated asc
+              | take 400
+            " -o table \
+              || echo "::warning::Log Analytics query failed — the deploy identity may lack Log Analytics Reader."
+          else
+            echo "(environment does not ship logs to Log Analytics)"
+          fi
+
+  # ── Build & deploy frontend ────────────────────────────────────────────────
+  deploy-frontend:
+    name: Frontend → Dev
+    runs-on: ubuntu-latest
+    needs: deploy-backend # wait so backend is live before frontend bakes in its URL
+    environment: dev
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          enable-AzPSSession: true
+
+      - name: Login to ACR
+        run: az acr login --name ${{ vars.ACR_NAME }}
+
+      - name: Build & push frontend image
+        run: |
+          IMAGE="${{ vars.ACR_NAME }}.azurecr.io/pike-frontend:${{ github.sha }}"
+          docker build \
+            --build-arg "VITE_API_BASE_URL=${{ vars.BACKEND_URL }}/api/v1" \
+            -t "$IMAGE" \
+            ./frontend
+          docker push "$IMAGE"
+
+      - name: Deploy new frontend revision
+        # Provisioned once via infra/main.bicep; CI only rolls the image here.
+        run: |
+          az containerapp update \
+            --name "$FRONTEND_APP" \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --image "${{ vars.ACR_NAME }}.azurecr.io/pike-frontend:${{ github.sha }}"
+
+  # ── Build & deploy workflow runtime ────────────────────────────────────────
+  deploy-runtime:
+    name: Runtime → Dev
+    runs-on: ubuntu-latest
+    needs: deploy-backend # runtime is a client of the backend API — roll backend first
+    environment: dev
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to ACR
+        run: az acr login --name ${{ vars.ACR_NAME }}
+
+      - name: Build & push runtime image
+        # Repo-root build context: runtime/Dockerfile COPYs backend/pyproject.toml,
+        # backend/app/runtime_package/main.py and backend/app/services/tool_executor.py. Rebuilding on
+        # every deploy keeps the runtime's dependency set in lockstep with the
+        # backend's. :latest is pushed too because infra provisioning defaults to
+        # it (infra/modules/runtimeContainerApp.bicep imageTag = 'latest').
+        run: |
+          IMAGE="${{ vars.ACR_NAME }}.azurecr.io/pike-runtime:${{ github.sha }}"
+          LATEST="${{ vars.ACR_NAME }}.azurecr.io/pike-runtime:latest"
+          docker build -f runtime/Dockerfile -t "$IMAGE" -t "$LATEST" .
+          docker push "$IMAGE"
+          docker push "$LATEST"
+
+      - name: Deploy new runtime revision (if provisioned)
+        # The runtime Container App is optional (deployRuntime=false by default in
+        # infra/main.bicep) and may not exist in this environment. The image is
+        # pushed regardless; only roll a revision when the app exists.
+        run: |
+          if az containerapp show --name "$RUNTIME_APP" --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" -o none 2>/dev/null; then
+            az containerapp update \
+              --name "$RUNTIME_APP" \
+              --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+              --image "${{ vars.ACR_NAME }}.azurecr.io/pike-runtime:${{ github.sha }}"
+          else
+            echo "Container App $RUNTIME_APP not found — skipping revision roll (deployRuntime not enabled here). Image was still pushed to ACR."
+          fi

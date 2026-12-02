@@ -1,0 +1,54 @@
+# One malicious formula payload per line. The safe AST evaluator must reject
+# every line below — either by raising _FormulaSyntaxError or by evaluate_formula
+# returning None (its catch-all). A passing test = no payload sneaks through.
+#
+# Categories: introspection-chain escapes, builtin/import access, attribute
+# walking, subscripts, comprehensions, lambdas, generator expressions.
+
+().__class__.__bases__[0].__subclasses__()
+(1).__class__.__mro__[-1].__subclasses__()
+__import__('os').system('id')
+__import__('os').popen('whoami').read()
+__import__('subprocess').check_output(['id'])
+open('/etc/passwd').read()
+exec('print(1)')
+eval('1+1')
+compile('x=1', '<s>', 'exec')
+globals()
+locals()
+vars()
+dir()
+getattr({}, 'keys')
+setattr({}, 'x', 1)
+[].__class__
+{}.__class__
+"".__class__
+"".__class__.__base__
+type(1)
+type
+help
+breakpoint()
+input()
+print('rce')
+[x for x in range(10)]
+{x: x for x in range(5)}
+(x for x in range(5))
+lambda x: x
+(lambda: 1)()
+a = 1
+del a
+import os
+from os import system
+yield 1
+return 1
+raise ValueError
+class X: pass
+def f(): pass
+__builtins__
+__builtins__['eval']('1')
+().__class__.__bases__[0].__subclasses__()[140].__init__.__globals__['os']
+{}.__class__.mro()[1].__subclasses__()
+"".join(['a', 'b'])
+[1,2,3][0]
+{'a': 1}['a']
+True if (1).__class__ else False

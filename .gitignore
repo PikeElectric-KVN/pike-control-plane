@@ -1,0 +1,105 @@
+# Root
+node_modules/
+
+backend/.env
+frontend/.env
+
+# Python
+# Any virtualenv in the repo (backend/, runtime/ when run outside Docker, …)
+.venv/
+backend/.venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/**/*.pyc
+backend/**/*.pyo
+backend/.pytest_cache/
+backend/**/.pytest_cache/
+backend/*.egg-info/
+backend/dist/
+backend/build/
+backend/.mypy_cache/
+backend/.ruff_cache/
+
+# SQLite dev database
+backend/dev.db
+backend/*.db
+
+# uv
+backend/.python-version
+
+# Logs
+frontend/logs
+frontend/*.log
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/lerna-debug.log*
+
+frontend/node_modules
+frontend/dist
+frontend/dist-ssr
+frontend/*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+frontend/.vscode/*
+frontend/!.vscode/extensions.json
+frontend/.idea
+frontend/.DS_Store
+frontend/*.suo
+frontend/*.ntvs*
+frontend/*.njsproj
+frontend/*.sln
+frontend/*.sw?
+
+
+# QA tree
+.pytest_cache/
+__pycache__/
+qa/.pytest_cache/
+qa/**/__pycache__/
+qa/automation/e2e/node_modules/
+qa/automation/e2e/playwright-report/
+qa/automation/e2e/test-results/
+qa/results/latest/e2e-report/trace/
+qa/results/latest/playwright-traces/
+
+infra/parameters.bicepparam.local
+
+# ── Local dev artifacts & secrets (repo root) ──
+# Jira API token used by local tooling — must never be committed.
+.jira-config
+# Dev-server logs and local SQLite test DB written at the repo root.
+/*-dev.log
+/*-dev.err.log
+# Detached uvicorn / vite dev logs (e.g. backend-8001.log, frontend-3000.log).
+/backend-*.log
+/backend-*.err.log
+/frontend-*.log
+/frontend-*.err.log
+/dev_test.db
+/dev_test.db-journal
+# Playwright run output + generated HTML report (regenerated each run).
+/test-results/
+qa/results/latest/e2e-report/
+
+# App-builder E2E specs + fixture are kept local (not part of the committed
+# suite). Remove these two lines (and `git add -f`) if you decide to track them.
+qa/automation/e2e/app-builder/
+qa/automation/e2e/fixtures/appBuilder.ts
+
+# Corporate proxy CA certs for docker-compose.dev.yml (machine-specific)
+.certs/
+
+# User guides and RFP documents are kept outside the repo (generated locally)
+docs/user-guides/

@@ -1,0 +1,541 @@
+
+� ?�? e2e �?�?
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+[e2e-migrations] OK
+
+Running 33 tests using 1 worker
+××T··········××F××T××T·××T··××F··············
+
+  1) [chromium] › journeys\data-grid-editing.spec.ts:112:3 › Journey: data-grid editing › batch mode: re-entering an edited cell shows the staged value, not the server value 
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Discard', exact: true })[22m
+
+
+      126 |     await page.keyboard.press('Escape')
+      127 |     // Leave the grid clean: discard the pending edit via the save bar.
+    > 128 |     await page.getByRole('button', { name: 'Discard', exact: true }).click()
+          |                                                                      ^
+      129 |   })
+      130 |
+      131 |   test('single click selects (no editor); typing replaces; double click edits in place', async ({ page }) => {
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-editing.spec.ts:128:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-editing-a47b9--value-not-the-server-value-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-editing-a47b9--value-not-the-server-value-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Discard', exact: true })[22m
+
+
+      126 |     await page.keyboard.press('Escape')
+      127 |     // Leave the grid clean: discard the pending edit via the save bar.
+    > 128 |     await page.getByRole('button', { name: 'Discard', exact: true }).click()
+          |                                                                      ^
+      129 |   })
+      130 |
+      131 |   test('single click selects (no editor); typing replaces; double click edits in place', async ({ page }) => {
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-editing.spec.ts:128:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-editing-a47b9--value-not-the-server-value-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-editing-a47b9--value-not-the-server-value-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-editing-a47b9--value-not-the-server-value-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-data-grid-editing-a47b9--value-not-the-server-value-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Discard', exact: true })[22m
+
+
+      126 |     await page.keyboard.press('Escape')
+      127 |     // Leave the grid clean: discard the pending edit via the save bar.
+    > 128 |     await page.getByRole('button', { name: 'Discard', exact: true }).click()
+          |                                                                      ^
+      129 |   })
+      130 |
+      131 |   test('single click selects (no editor); typing replaces; double click edits in place', async ({ page }) => {
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-editing.spec.ts:128:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-editing-a47b9--value-not-the-server-value-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-editing-a47b9--value-not-the-server-value-chromium-retry2\error-context.md
+
+  2) [chromium] › journeys\data-grid-paste.spec.ts:124:3 › Journey: data-grid paste & block edits › Ctrl+C on a range copies TSV a spreadsheet can read back as a grid 
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 1[39m
+
+    [32m- R1	1[39m
+    [31m+ R1	1[7m    [27m[39m
+    [2m  R2	2[22m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      133 |     // Tab between columns, newline between rows — the format Excel and Sheets
+      134 |     // both paste back as a rectangle rather than as one blob.
+    > 135 |     await expect.poll(() => readClipboard(page)).toBe('R1\t1\nR2\t2')
+          |                                                  ^
+      136 |   })
+      137 |
+      138 |   test('Ctrl+V writes a TSV block anchored at the selected cell', async ({ page }) => {
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:135:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 1[39m
+
+    [32m- R1	1[39m
+    [31m+ R1	1[7m    [27m[39m
+    [2m  R2	2[22m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      133 |     // Tab between columns, newline between rows — the format Excel and Sheets
+      134 |     // both paste back as a rectangle rather than as one blob.
+    > 135 |     await expect.poll(() => readClipboard(page)).toBe('R1\t1\nR2\t2')
+          |                                                  ^
+      136 |   })
+      137 |
+      138 |   test('Ctrl+V writes a TSV block anchored at the selected cell', async ({ page }) => {
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:135:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    [32m- Expected  - 1[39m
+    [31m+ Received  + 1[39m
+
+    [32m- R1	1[39m
+    [31m+ R1	1[7m    [27m[39m
+    [2m  R2	2[22m
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      133 |     // Tab between columns, newline between rows — the format Excel and Sheets
+      134 |     // both paste back as a rectangle rather than as one blob.
+    > 135 |     await expect.poll(() => readClipboard(page)).toBe('R1\t1\nR2\t2')
+          |                                                  ^
+      136 |   })
+      137 |
+      138 |   test('Ctrl+V writes a TSV block anchored at the selected cell', async ({ page }) => {
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:135:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-34d6b-eet-can-read-back-as-a-grid-chromium-retry2\error-context.md
+
+  3) [chromium] › journeys\data-grid-paste.spec.ts:138:3 › Journey: data-grid paste & block edits › Ctrl+V writes a TSV block anchored at the selected cell 
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Discard', exact: true })[22m
+
+
+      153 |     await expectToast(page, 'Pasted 4 cells')
+      154 |
+    > 155 |     await page.getByRole('button', { name: 'Discard', exact: true }).click()
+          |                                                                      ^
+      156 |     await expect(cellAt(page, 0, title)).toContainText('R1')
+      157 |   })
+      158 |
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:155:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Discard', exact: true })[22m
+
+
+      153 |     await expectToast(page, 'Pasted 4 cells')
+      154 |
+    > 155 |     await page.getByRole('button', { name: 'Discard', exact: true }).click()
+          |                                                                      ^
+      156 |     await expect(cellAt(page, 0, title)).toContainText('R1')
+      157 |   })
+      158 |
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:155:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Discard', exact: true })[22m
+
+
+      153 |     await expectToast(page, 'Pasted 4 cells')
+      154 |
+    > 155 |     await page.getByRole('button', { name: 'Discard', exact: true }).click()
+          |                                                                      ^
+      156 |     await expect(cellAt(page, 0, title)).toContainText('R1')
+      157 |   })
+      158 |
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:155:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-ac5e9-chored-at-the-selected-cell-chromium-retry2\error-context.md
+
+  4) [chromium] › journeys\data-grid-paste.spec.ts:159:3 › Journey: data-grid paste & block edits › a single copied value fills the whole selected range 
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Discard', exact: true })[22m
+
+
+      170 |     await expect(cellAt(page, 3, title)).toContainText('R4')
+      171 |
+    > 172 |     await page.getByRole('button', { name: 'Discard', exact: true }).click()
+          |                                                                      ^
+      173 |     await expect(cellAt(page, 0, title)).toContainText('R1')
+      174 |   })
+      175 |
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:172:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-8d65a-ls-the-whole-selected-range-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-8d65a-ls-the-whole-selected-range-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Discard', exact: true })[22m
+
+
+      170 |     await expect(cellAt(page, 3, title)).toContainText('R4')
+      171 |
+    > 172 |     await page.getByRole('button', { name: 'Discard', exact: true }).click()
+          |                                                                      ^
+      173 |     await expect(cellAt(page, 0, title)).toContainText('R1')
+      174 |   })
+      175 |
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:172:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-8d65a-ls-the-whole-selected-range-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-8d65a-ls-the-whole-selected-range-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-8d65a-ls-the-whole-selected-range-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-data-grid-paste-J-8d65a-ls-the-whole-selected-range-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Discard', exact: true })[22m
+
+
+      170 |     await expect(cellAt(page, 3, title)).toContainText('R4')
+      171 |
+    > 172 |     await page.getByRole('button', { name: 'Discard', exact: true }).click()
+          |                                                                      ^
+      173 |     await expect(cellAt(page, 0, title)).toContainText('R1')
+      174 |   })
+      175 |
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:172:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-8d65a-ls-the-whole-selected-range-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-8d65a-ls-the-whole-selected-range-chromium-retry2\error-context.md
+
+  5) [chromium] › journeys\data-grid-paste.spec.ts:196:3 › Journey: data-grid paste & block edits › Ctrl+D fills the selected cell down the rest of the page 
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Discard', exact: true })[22m
+
+
+      204 |     for (const row of [1, 2, 3]) await expect(cellAt(page, row, title)).toContainText('R1')
+      205 |
+    > 206 |     await page.getByRole('button', { name: 'Discard', exact: true }).click()
+          |                                                                      ^
+      207 |     await expect(cellAt(page, 1, title)).toContainText('R2')
+      208 |   })
+      209 |
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:206:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Discard', exact: true })[22m
+
+
+      204 |     for (const row of [1, 2, 3]) await expect(cellAt(page, row, title)).toContainText('R1')
+      205 |
+    > 206 |     await page.getByRole('button', { name: 'Discard', exact: true }).click()
+          |                                                                      ^
+      207 |     await expect(cellAt(page, 1, title)).toContainText('R2')
+      208 |   })
+      209 |
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:206:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    [31mTest timeout of 30000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+    [2m  - waiting for getByRole('button', { name: 'Discard', exact: true })[22m
+
+
+      204 |     for (const row of [1, 2, 3]) await expect(cellAt(page, row, title)).toContainText('R1')
+      205 |
+    > 206 |     await page.getByRole('button', { name: 'Discard', exact: true }).click()
+          |                                                                      ^
+      207 |     await expect(cellAt(page, 1, title)).toContainText('R2')
+      208 |   })
+      209 |
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\data-grid-paste.spec.ts:206:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-data-grid-paste-J-d3993-l-down-the-rest-of-the-page-chromium-retry2\error-context.md
+
+  6) [chromium] › journeys\form-staged-children.spec.ts:218:3 › Journey: form with staged child rows › a child that the server rejects keeps the parent, stages the bad row back, and retries alone 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByTestId('toast').filter({ hasText: 'Related rows not saved' }).first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 15000ms[22m
+    [2m  - waiting for getByTestId('toast').filter({ hasText: 'Related rows not saved' }).first()[22m
+
+
+       at fixtures\toast.ts:22
+
+      20 | /** Assert a toast carrying `text` is on screen. */
+      21 | export async function expectToast(page: Page, text: string | RegExp, timeout?: number) {
+    > 22 |   await expect(toasts(page).filter({ hasText: text }).first()).toBeVisible(
+         |                                                                ^
+      23 |     timeout === undefined ? undefined : { timeout },
+      24 |   )
+      25 | }
+        at expectToast (C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\fixtures\toast.ts:22:64)
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\form-staged-children.spec.ts:236:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium\error-context.md
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByTestId('toast').filter({ hasText: 'Related rows not saved' }).first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 15000ms[22m
+    [2m  - waiting for getByTestId('toast').filter({ hasText: 'Related rows not saved' }).first()[22m
+
+
+       at fixtures\toast.ts:22
+
+      20 | /** Assert a toast carrying `text` is on screen. */
+      21 | export async function expectToast(page: Page, text: string | RegExp, timeout?: number) {
+    > 22 |   await expect(toasts(page).filter({ hasText: text }).first()).toBeVisible(
+         |                                                                ^
+      23 |     timeout === undefined ? undefined : { timeout },
+      24 |   )
+      25 | }
+        at expectToast (C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\fixtures\toast.ts:22:64)
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\form-staged-children.spec.ts:236:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium-retry1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium-retry1\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium-retry1\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByTestId('toast').filter({ hasText: 'Related rows not saved' }).first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 15000ms[22m
+    [2m  - waiting for getByTestId('toast').filter({ hasText: 'Related rows not saved' }).first()[22m
+
+
+       at fixtures\toast.ts:22
+
+      20 | /** Assert a toast carrying `text` is on screen. */
+      21 | export async function expectToast(page: Page, text: string | RegExp, timeout?: number) {
+    > 22 |   await expect(toasts(page).filter({ hasText: text }).first()).toBeVisible(
+         |                                                                ^
+      23 |     timeout === undefined ? undefined : { timeout },
+      24 |   )
+      25 | }
+        at expectToast (C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\fixtures\toast.ts:22:64)
+        at C:\kiranworkspace\pikegit\KBase\qa\automation\e2e\journeys\form-staged-children.spec.ts:236:11
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium-retry2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\journeys-form-staged-child-24a5e--row-back-and-retries-alone-chromium-retry2\error-context.md
+
+  6 failed
+    [chromium] › journeys\data-grid-editing.spec.ts:112:3 › Journey: data-grid editing › batch mode: re-entering an edited cell shows the staged value, not the server value 
+    [chromium] › journeys\data-grid-paste.spec.ts:124:3 › Journey: data-grid paste & block edits › Ctrl+C on a range copies TSV a spreadsheet can read back as a grid 
+    [chromium] › journeys\data-grid-paste.spec.ts:138:3 › Journey: data-grid paste & block edits › Ctrl+V writes a TSV block anchored at the selected cell 
+    [chromium] › journeys\data-grid-paste.spec.ts:159:3 › Journey: data-grid paste & block edits › a single copied value fills the whole selected range 
+    [chromium] › journeys\data-grid-paste.spec.ts:196:3 › Journey: data-grid paste & block edits › Ctrl+D fills the selected cell down the rest of the page 
+    [chromium] › journeys\form-staged-children.spec.ts:218:3 › Journey: form with staged child rows › a child that the server rejects keeps the parent, stages the bad row back, and retries alone 
+  27 passed (9.4m)
+[e2e] FAILED (exit 1)
+
+� ?�? phase summary �?�?
+  e2e-migrations     exit 0
+  e2e                exit 1

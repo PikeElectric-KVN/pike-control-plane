@@ -1,0 +1,16 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["automation/backend/modules", "automation/backend/services", "automation/security"]
+markers = [
+    "security: vulnerability regression tests for the security fixes on this branch",
+]
+env = [
+    "D:DATABASE_URL=postgresql+asyncpg://pikeadmin:pikepassword@localhost:5432/pike_test",
+    "D:SECRET_KEY=qa-secret-key-not-for-production",
+    "D:ALGORITHM=HS256",
+    "D:ACCESS_TOKEN_EXPIRE_MINUTES=60",
+    "D:SUPER_ADMIN_EMAILS=superadmin@test.com",
+    "AZURE_KEYVAULT_URL=",
+    "D:FRONTEND_URL=http://localhost:3000",
+    "D:BACKEND_URL=http://localhost:8000",
+]

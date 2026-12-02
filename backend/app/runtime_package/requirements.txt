@@ -1,0 +1,38 @@
+# Pike Runtime — what the runtime needs, plus the libraries workflow Python and
+# tool code can import (kept in step with what the backend offers that code).
+# Not the backend's server stack: no FastAPI, SQLAlchemy, Postgres drivers, etc.
+
+# The runtime itself
+httpx>=0.27.0
+
+# HTTP from step code
+requests>=2.31
+aiohttp>=3.9
+
+# SQL Server (pyodbc also needs "ODBC Driver 18 for SQL Server" on the machine)
+pymssql>=2.3.0
+python-tds>=1.15.0
+pyodbc>=5.1.0
+
+# Files: Excel, PDF, Word
+openpyxl>=3.1.0
+pypdf>=4.0.0
+fpdf2>=2.8.7
+python-docx>=1.2.0
+docxtpl>=0.20.0
+docxcompose>=1.4.0
+
+# Images
+pillow>=10.0.0
+opencv-python-headless>=4.10.0
+
+# Templates / text / expressions
+jinja2>=3.1.6
+markdown-it-py>=3.0.0
+simpleeval>=1.0.0
+
+# Cloud / AI clients step code may call directly
+anthropic>=0.40.0
+openai>=1.60.0
+azure-identity>=1.16.0
+azure-storage-blob>=12.20.0

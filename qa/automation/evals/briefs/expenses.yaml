@@ -1,0 +1,8 @@
+name: expenses
+max_warnings: 6
+expect_tables: [Expenses]
+prompt: |
+  Expense claims. An employee submits a claim with a date, an amount, a
+  category and a receipt, their manager approves or rejects it, and finance
+  sees what has been approved this month. Email the manager when something is
+  waiting on them.

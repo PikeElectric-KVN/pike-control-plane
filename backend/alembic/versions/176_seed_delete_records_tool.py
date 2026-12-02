@@ -1,0 +1,146 @@
+"""seed ai_builder.delete_records tool
+
+Adds a delete_records system tool to the App Builder agent so the AI can
+execute destructive record deletes that a user has confirmed through the
+plan/consent flow.
+
+Safe to re-run: upserts all tool rows and relinks agent_tools.
+
+Revision ID: 176
+Revises: 175
+Create Date: 2026-07-24
+(Renumbered from 172: PR #320 and PR #307 both claimed revision 172;
+ 173-175 already chain off PR #307's 172_kb_purpose.)
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime
+
+from alembic import op
+import sqlalchemy as sa
+
+revision = "176"
+down_revision = "175"
+branch_labels = None
+depends_on = None
+
+
+def _now() -> datetime:
+    return datetime.utcnow()
+
+
+def upgrade() -> None:
+    from app.system_tools.builder_tool_seeds import (
+        SYSTEM_APP_BUILDER_AGENT_DESCRIPTION,
+        SYSTEM_APP_BUILDER_AGENT_ID,
+        SYSTEM_APP_BUILDER_AGENT_MAX_TOKENS,
+        SYSTEM_APP_BUILDER_AGENT_MODEL,
+        SYSTEM_APP_BUILDER_AGENT_NAME,
+        SYSTEM_APP_BUILDER_AGENT_SYSTEM_PROMPT,
+        SYSTEM_TOOLS,
+    )
+
+    conn = op.get_bind()
+    now = _now()
+
+    for tool in SYSTEM_TOOLS:
+        existing = conn.execute(
+            sa.text("SELECT id FROM tools WHERE id = :id"),
+            {"id": tool["id"]},
+        ).fetchone()
+        if existing:
+            conn.execute(
+                sa.text(
+                    """
+                    UPDATE tools
+                       SET name = :name,
+                           description = :description,
+                           code = :code,
+                           input_schema = CAST(:input_schema AS json),
+                           is_system = TRUE,
+                           app_id = NULL,
+                           updated_at = :now
+                     WHERE id = :id
+                    """
+                ),
+                {
+                    "id": tool["id"],
+                    "name": tool["name"],
+                    "description": tool["description"],
+                    "code": tool["code"],
+                    "input_schema": json.dumps(tool["input_schema"]),
+                    "now": now,
+                },
+            )
+        else:
+            conn.execute(
+                sa.text(
+                    """
+                    INSERT INTO tools (
+                        id, app_id, is_system, name, description, code,
+                        input_schema, created_at, updated_at
+                    )
+                    VALUES (
+                        :id, NULL, TRUE, :name, :description, :code,
+                        CAST(:input_schema AS json), :now, :now
+                    )
+                    """
+                ),
+                {
+                    "id": tool["id"],
+                    "name": tool["name"],
+                    "description": tool["description"],
+                    "code": tool["code"],
+                    "input_schema": json.dumps(tool["input_schema"]),
+                    "now": now,
+                },
+            )
+
+    conn.execute(
+        sa.text(
+            """
+            UPDATE agents
+               SET name = :name,
+                   description = :description,
+                   system_prompt = :system_prompt,
+                   model = :model,
+                   max_tokens = :max_tokens,
+                   is_system = TRUE,
+                   app_id = NULL,
+                   updated_at = :now
+             WHERE id = :id
+            """
+        ),
+        {
+            "id": SYSTEM_APP_BUILDER_AGENT_ID,
+            "name": SYSTEM_APP_BUILDER_AGENT_NAME,
+            "description": SYSTEM_APP_BUILDER_AGENT_DESCRIPTION,
+            "system_prompt": SYSTEM_APP_BUILDER_AGENT_SYSTEM_PROMPT,
+            "model": SYSTEM_APP_BUILDER_AGENT_MODEL,
+            "max_tokens": SYSTEM_APP_BUILDER_AGENT_MAX_TOKENS,
+            "now": now,
+        },
+    )
+
+    conn.execute(
+        sa.text("DELETE FROM agent_tools WHERE agent_id = :aid"),
+        {"aid": SYSTEM_APP_BUILDER_AGENT_ID},
+    )
+    for idx, tool in enumerate(SYSTEM_TOOLS):
+        conn.execute(
+            sa.text(
+                """
+                INSERT INTO agent_tools (agent_id, tool_id, sort_order)
+                VALUES (:aid, :tid, :ord)
+                """
+            ),
+            {"aid": SYSTEM_APP_BUILDER_AGENT_ID, "tid": tool["id"], "ord": idx},
+        )
+
+
+def downgrade() -> None:
+    new_id = "00000000-0000-4000-8001-000000000045"
+    op.get_bind().execute(
+        sa.text("DELETE FROM tools WHERE id = :id"), {"id": new_id},
+    )

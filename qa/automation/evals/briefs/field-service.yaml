@@ -1,0 +1,8 @@
+name: field-service
+max_warnings: 6
+expect_tables: [Jobs, Technicians, Customers]
+prompt: |
+  We dispatch technicians to customer sites. I need to track jobs — who they
+  are for, which technician is assigned, when they are scheduled, and whether
+  they are done. Show me today's work on a board I can drag between stages,
+  and let a dispatcher see each technician's workload.

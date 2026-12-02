@@ -1,0 +1,50 @@
+
+� ?�? e2e �?�?
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+[e2e-migrations] OK
+
+Running 35 tests using 1 worker
+
+  ok  1 [chromium] › journeys\data-grid-editing.spec.ts:121:3 › Journey: data-grid editing › batch mode: re-entering an edited cell shows the staged value, not the server value (2.8s)
+  ok  2 [chromium] › journeys\data-grid-editing.spec.ts:140:3 › Journey: data-grid editing › single click selects (no editor); typing replaces; double click edits in place (2.4s)
+  ok  3 [chromium] › journeys\data-grid-editing.spec.ts:157:3 › Journey: data-grid editing › date editor: typed ISO date parses as a LOCAL date (no off-by-one) and persists (2.4s)
+  ok  4 [chromium] › journeys\data-grid-editing.spec.ts:174:3 › Journey: data-grid editing › add record stages a row: save is blocked until required fields are filled, then POSTs (2.9s)
+  ok  5 [chromium] › journeys\data-grid-editing.spec.ts:196:3 › Journey: data-grid editing › cell/row modes: leaving a staged row commits it automatically (2.7s)
+  ok  6 [chromium] › journeys\data-grid-editing.spec.ts:208:3 › Journey: data-grid editing › batch mode: staged rows wait for "Save all" (2.6s)
+  ok  7 [chromium] › journeys\data-grid-editing.spec.ts:223:3 › Journey: data-grid editing › discarding staged rows with typed data asks for confirmation (2.3s)
+  ok  8 [chromium] › journeys\data-grid-editing.spec.ts:238:3 › Journey: data-grid editing › unsaved-changes guard: search prompts; Cancel keeps the staged row, OK discards (2.1s)
+  ok  9 [chromium] › journeys\data-grid-editing.spec.ts:258:3 › Journey: data-grid editing › duplicate stages an unsaved copy directly under the source row (2.5s)
+  ok 10 [chromium] › journeys\data-grid-editing.spec.ts:277:3 › Journey: data-grid editing › unique columns: duplicate leaves them blank; saving a conflicting value is blocked with a cell error (3.0s)
+  ok 11 [chromium] › journeys\data-grid-editing.spec.ts:301:3 › Journey: data-grid editing › a record saved under a non-matching search stays visible (pinned) until the view changes (3.4s)
+  ok 12 [chromium] › journeys\data-grid-paste.spec.ts:144:3 › Journey: data-grid paste & block edits › Ctrl+C on a range copies TSV a spreadsheet can read back as a grid (2.3s)
+  ok 13 [chromium] › journeys\data-grid-paste.spec.ts:158:3 › Journey: data-grid paste & block edits › Ctrl+V writes a TSV block anchored at the selected cell (2.3s)
+  ok 14 [chromium] › journeys\data-grid-paste.spec.ts:179:3 › Journey: data-grid paste & block edits › a single copied value fills the whole selected range (2.5s)
+  ok 15 [chromium] › journeys\data-grid-paste.spec.ts:196:3 › Journey: data-grid paste & block edits › paste skips read-only columns and values the column cannot hold (2.3s)
+  ok 16 [chromium] › journeys\data-grid-paste.spec.ts:216:3 › Journey: data-grid paste & block edits › Ctrl+D fills the selected cell down the rest of the page (2.6s)
+  ok 17 [chromium] › journeys\data-grid-paste.spec.ts:230:3 › Journey: data-grid paste & block edits › cell mode: a two-row paste issues one PATCH per row, not one per cell (3.8s)
+  ok 18 [chromium] › journeys\form-staged-children.spec.ts:191:3 › Journey: form with staged child rows › child rows staged before the parent exists all save with the right FK (3.6s)
+  x  19 [chromium] › journeys\form-staged-children.spec.ts:218:3 › Journey: form with staged child rows › a child that the server rejects keeps the parent, stages the bad row back, and retries alone (18.1s)
+  ok 20 [chromium] › journeys\home-after-login.spec.ts:4:3 › Journey: home after login › lands on home with the user logged in (2.2s)
+  ok 21 [chromium] › journeys\home-after-login.spec.ts:12:3 › Journey: home after login › logged-in user can visit /apps without 500 (3.3s)
+  ok 22 [chromium] › journeys\table-schema-editing.spec.ts:121:3 › Journey: table schema editor — stage-only Edit Field modal › bug repro: modal-editing a staged new field fires no HTTP; bar Save creates it with the edit applied (3.6s)
+  ok 23 [chromium] › journeys\table-schema-editing.spec.ts:164:3 › Journey: table schema editor — stage-only Edit Field modal › existing field: modal Save stages (no PATCH); bar Save sends exactly one PATCH (3.1s)
+  ok 24 [chromium] › journeys\table-schema-editing.spec.ts:192:3 › Journey: table schema editor — stage-only Edit Field modal › discard: staged modal edits are dropped; reopening shows original server values (2.8s)
+  ok 25 [chromium] › journeys\uuid-entropy.spec.ts:72:3 › Security: {{uuid}} defaults come from a CSPRNG › crypto.randomUUID path: 1000 ids are unique, well-formed and high-entropy (1.1s)
+  ok 26 [chromium] › journeys\uuid-entropy.spec.ts:84:3 › Security: {{uuid}} defaults come from a CSPRNG › getRandomValues fallback is used when crypto.randomUUID is missing (1.2s)
+  ok 27 [chromium] › smoke\auth.spec.ts:4:3 › Authentication › login page shows key elements (1.4s)
+  ok 28 [chromium] › smoke\auth.spec.ts:12:3 › Authentication › register then login redirects to home (2.1s)
+  ok 29 [chromium] › smoke\auth.spec.ts:33:3 › Authentication › wrong credentials shows error message (1.6s)
+  ok 30 [chromium] › smoke\auth.spec.ts:42:3 › Authentication › microsoft sso button is visible (1.3s)
+  ok 31 [chromium] › smoke\smoke.spec.ts:4:3 › Smoke tests › root redirects to /home or /login (1.2s)
+  ok 32 [chromium] › smoke\smoke.spec.ts:9:3 › Smoke tests › login page renders without errors (1.1s)
+  ok 33 [chromium] › smoke\smoke.spec.ts:16:3 › Smoke tests › register page renders without errors (1.1s)
+  ok 34 [chromium] › ui-regression\kanban-key-stability.spec.ts:14:3 › UI regression: Kanban key stability › no console errors when visiting login (smoke under same project bundle) (1.4s)
+  ok 35 [chromium] › ui-regression\map-key-stability.spec.ts:10:3 › UI regression: Map key stability › no console errors when visiting / (smoke) (1.4s)
+
+  35 passed (1.7m)
+[e2e] OK
+
+� ?�? phase summary �?�?
+  e2e-migrations     exit 0
+  e2e                exit 0
